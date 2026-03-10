@@ -919,6 +919,7 @@
 
 <!-- ══════════════════════════════ HOME ══════════════════════════════ -->
 <div class="screen active" id="home">
+  <a href="index.html" style="position:absolute;top:52px;left:24px;display:inline-flex;align-items:center;gap:6px;color:rgba(255,68,68,0.7);font-size:13px;font-weight:700;text-decoration:none;z-index:10;font-family:'Rajdhani',sans-serif">← Accueil</a>
   <div class="target-icon">🎯</div>
   <div class="home-title">FLÉCHETTES</div>
   <div class="home-sub">Choisir un mode de jeu</div>
@@ -1061,7 +1062,7 @@ function showScreen(id) {
 
 function goHome() {
   closeModal();
-  showScreen('home');
+  window.location.href = 'index.html';
 }
 
 // ════════════════════════════════════════════
@@ -1250,6 +1251,7 @@ function renderScoreTable(area) {
   const rows = players.map((p, i) => {
     const isCurrent = i === currentPlayerIdx;
     const avg = p.darts > 0 ? ((p.totalPoints / p.darts) * 3).toFixed(1) : '—';
+    const dartCount = p.darts > 0 ? `${p.darts} fléchette${p.darts > 1 ? 's' : ''}` : '0 fléchette';
     return `
       <tr class="score-row ${isCurrent ? 'current-player' : ''}">
         <td>
@@ -1259,7 +1261,7 @@ function renderScoreTable(area) {
             </div>
             <div>
               <div>${p.name}</div>
-              <div class="score-hint">Moy: ${avg} pts/volée</div>
+              <div class="score-hint">🎯 ${dartCount} · Moy: ${avg} pts/volée</div>
             </div>
           </div>
         </td>
@@ -1860,10 +1862,13 @@ function showWinner(name) {
   document.getElementById('final-scores').innerHTML = sorted.map((p, i) => `
     <div class="final-score-row ${i === 0 ? 'first' : ''}">
       <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} ${p.name}</span>
-      <span>
-        ${currentMode === '501' || currentMode === '301' ? p.score + ' restants' : ''}
-        ${currentMode === 'shanghai' ? p.shanghaiScore + ' pts' : ''}
-        ${currentMode === 'cricket' ? (cricketState.scores?.[players.indexOf(p)] || 0) + ' pts' : ''}
+      <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+        <span>
+          ${currentMode === '501' || currentMode === '301' ? p.score + ' restants' : ''}
+          ${currentMode === 'shanghai' ? p.shanghaiScore + ' pts' : ''}
+          ${currentMode === 'cricket' ? (cricketState.scores?.[players.indexOf(p)] || 0) + ' pts' : ''}
+        </span>
+        <span style="font-size:11px;color:var(--muted);font-weight:500">🎯 ${p.darts} fléchette${p.darts > 1 ? 's' : ''}</span>
       </span>
     </div>`).join('');
 

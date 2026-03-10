@@ -733,6 +733,7 @@
 
 <!-- ══════════════════════════════ HOME ══════════════════════════════ -->
 <div class="screen active" id="home">
+  <a href="index.html" style="position:absolute;top:52px;left:24px;display:inline-flex;align-items:center;gap:6px;color:rgba(0,212,255,0.7);font-size:13px;font-weight:700;text-decoration:none;font-family:'Syne',sans-serif">← Accueil</a>
   <div class="home-icon">👆</div>
   <div class="home-title">SÉLECTEUR</div>
   <div class="home-sub">Qui sera choisi ?</div>
@@ -847,11 +848,7 @@
 // ════════════════════════════
 // NAVIGATION
 // ════════════════════════════
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if (id === 'namemode') initNameMode();
-}
+// Navigation handled by unified showScreen below
 
 // ════════════════════════════
 // FINGER MODE
@@ -1405,9 +1402,10 @@ function closeGrResult() {
 }
 
 // Override showScreen to init graille saved players
-const _origShowScreen = showScreen;
 function showScreen(id) {
-  _origShowScreen(id);
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'namemode') initNameMode();
   if (id === 'graille') grInitSaved();
 }
 </script>
