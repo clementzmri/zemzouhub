@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🎯 Fléchettes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3d;
+    --accent: #ff4444;
+    --accent2: #ff8800;
+    --gold: #ffd700;
+    --green: #00e676;
+    --text: #f0f0f0;
+    --muted: #666680;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
+  .screen.active { display: flex; }
+
+  /* ── HOME ── */
+  #home {
+    background: radial-gradient(ellipse at 50% 20%, #1a0a0a 0%, var(--bg) 60%);
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 40px 24px;
+  }
+
+  .home-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    letter-spacing: 4px;
+    color: var(--text);
+    text-align: center;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .home-sub {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .target-icon {
+    font-size: 90px;
+    margin-bottom: 32px;
+    filter: drop-shadow(0 0 30px rgba(255,68,68,0.5));
+    animation: pulse-target 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-target {
+    0%,100% { filter: drop-shadow(0 0 20px rgba(255,68,68,0.4)); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 40px rgba(255,68,68,0.8)); transform: scale(1.05); }
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(255,68,68,0.06));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .mode-card:active { transform: scale(0.96); border-color: var(--accent); }
+  .mode-card:active::before { opacity: 1; }
+
+  .mode-card.featured {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #1a0808, #1c0f0f);
+    border-color: rgba(255,68,68,0.3);
+  }
+
+  .mode-emoji { font-size: 32px; margin-bottom: 8px; display: block; }
+  .mode-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--text);
+    display: block;
+  }
+  .mode-desc { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+
+  /* ── SETUP ── */
+  #setup {
+    padding: 0;
+  }
+
+  .setup-header {
+    background: var(--surface);
+    padding: 60px 24px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+    background: none;
+    border: none;
+  }
+
+  .setup-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 3px;
+  }
+
+  .setup-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .setup-body { padding: 24px; flex: 1; overflow-y: auto; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .section { margin-bottom: 28px; }
+
+  /* Players */
+  .player-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .player-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .player-item input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .player-item input::placeholder { color: var(--muted); }
+
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+
+  .add-player-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: none;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 14px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+  .add-player-btn:active { border-color: var(--accent); color: var(--accent); }
+
+  /* Toggle options */
+  .option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .option-label { font-size: 16px; font-weight: 600; }
+  .option-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .toggle {
+    width: 50px;
+    height: 28px;
+    background: var(--border);
+    border-radius: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .toggle.on::after { transform: translateX(22px); }
+
+  /* Score selector */
+  .score-selector {
+    display: flex;
+    gap: 10px;
+  }
+  .score-chip {
+    flex: 1;
+    padding: 12px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .score-chip.active {
+    background: rgba(255,68,68,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Start btn */
+  .start-btn {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    padding: 20px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+    box-shadow: 0 8px 30px rgba(255,68,68,0.35);
+  }
+  .start-btn:active { transform: scale(0.97); }
+
+  /* ── GAME SCREEN ── */
+  #game { padding: 0; }
+
+  .game-header {
+    background: var(--surface);
+    padding: 56px 16px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .game-mode-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .game-round {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .menu-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  /* Scoreboard */
+  .scoreboard {
+    padding: 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .score-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    min-width: 280px;
+  }
+
+  .score-row {
+    background: var(--surface);
+    border-radius: 10px;
+    transition: all 0.3s;
+  }
+
+  .score-row.current-player {
+    background: var(--surface2);
+    box-shadow: 0 0 0 1px var(--accent), 0 4px 20px rgba(255,68,68,0.2);
+  }
+
+  .score-row.eliminated td { opacity: 0.4; }
+
+  .score-row td {
+    padding: 14px 12px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .score-row td:first-child { border-radius: 10px 0 0 10px; padding-left: 16px; }
+  .score-row td:last-child { border-radius: 0 10px 10px 0; padding-right: 16px; text-align: right; }
+
+  .player-name-cell { display: flex; align-items: center; gap: 10px; }
+  .player-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .current-player .player-avatar { background: var(--accent); }
+
+  .score-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+  }
+
+  .score-hint { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+  /* Current player panel */
+  .current-panel {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 16px;
+    margin-top: auto;
+  }
+
+  .current-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .current-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 34px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  /* Throw input */
+  .throws-display {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    min-height: 48px;
+    align-items: center;
+  }
+
+  .throw-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1px;
+    color: var(--text);
+    min-width: 52px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .throw-chip.pending { border-color: var(--accent2); color: var(--accent2); }
+
+  .throw-total {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .throw-total span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-left: 4px;
+  }
+
+  /* Keypad */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .key {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 14px 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .key:active { transform: scale(0.94); background: var(--border); }
+
+  .key.mod {
+    background: rgba(255,136,0,0.12);
+    border-color: rgba(255,136,0,0.3);
+    color: var(--accent2);
+    font-size: 13px;
+  }
+  .key.mod.active {
+    background: rgba(255,136,0,0.3);
+    border-color: var(--accent2);
+  }
+
+  .key.action-confirm {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .key.action-del {
+    background: rgba(255,68,68,0.1);
+    border-color: rgba(255,68,68,0.2);
+    color: var(--accent);
+  }
+
+  .key.miss {
+    background: rgba(100,100,120,0.15);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* modifier row */
+  .mod-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  /* ── CRICKET SPECIFIC ── */
+  .cricket-board {
+    padding: 12px 16px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .cricket-row {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .cricket-row.closed { opacity: 0.4; }
+
+  .cricket-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    width: 56px;
+    text-align: center;
+    padding: 14px 0;
+    background: var(--surface2);
+    flex-shrink: 0;
+  }
+
+  .cricket-players {
+    display: flex;
+    flex: 1;
+    justify-content: space-around;
+    padding: 8px 12px;
+  }
+
+  .cricket-marks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+
+  .cricket-marks-name {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .cricket-marks-visual {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+  }
+
+  .mark {
+    font-size: 18px;
+    line-height: 1;
+    transition: all 0.2s;
+  }
+
+  .cricket-owned {
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  /* ── KILLER SPECIFIC ── */
+  .killer-info {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 0 16px 12px;
+    line-height: 1.6;
+  }
+
+  .killer-lives {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .life-dot { font-size: 14px; }
+
+  /* ── WINNER SCREEN ── */
+  #winner {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 30%, #1a0a00 0%, var(--bg) 60%);
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  .winner-trophy { font-size: 100px; margin-bottom: 16px; animation: winner-bounce 1s ease-out; }
+
+  @keyframes winner-bounce {
+    0% { transform: scale(0) rotate(-20deg); }
+    60% { transform: scale(1.2) rotate(5deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .winner-label {
+    font-size: 13px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+
+  .winner-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(255,215,0,0.5);
+    margin-bottom: 40px;
+    line-height: 1;
+  }
+
+  .final-scores {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 32px;
+  }
+
+  .final-score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .final-score-row:last-child { border: none; }
+  .final-score-row.first { color: var(--gold); }
+
+  .btn-row { display: flex; gap: 12px; width: 100%; max-width: 360px; }
+
+  .btn-secondary {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 16px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    color: white;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 16px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(255,68,68,0.3);
+  }
+
+  /* Bust / special feedback */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .feedback-overlay.show { opacity: 1; }
+
+  .feedback-pill {
+    background: rgba(255,68,68,0.95);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 4px;
+    padding: 16px 36px;
+    border-radius: 100px;
+    box-shadow: 0 8px 40px rgba(255,68,68,0.6);
+  }
+
+  .feedback-pill.green { background: rgba(0,230,118,0.95); box-shadow: 0 8px 40px rgba(0,230,118,0.5); }
+  .feedback-pill.gold { background: rgba(255,215,0,0.95); color: #111; box-shadow: 0 8px 40px rgba(255,215,0,0.5); }
+
+  /* Around the Clock */
+  .atc-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .atc-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .atc-cell.hit { background: rgba(0,230,118,0.15); border-color: var(--green); }
+  .atc-cell.current { border-color: var(--accent); box-shadow: 0 0 12px rgba(255,68,68,0.4); }
+
+  .atc-num { font-family: 'Bebas Neue', sans-serif; font-size: 28px; }
+  .atc-check { font-size: 16px; position: absolute; top: 4px; right: 6px; }
+
+  /* Shanghai board */
+  .shanghai-round-display {
+    text-align: center;
+    padding: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--muted);
+    letter-spacing: 3px;
+  }
+  .shanghai-target {
+    font-size: 80px;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+    filter: drop-shadow(0 0 20px rgba(255,68,68,0.4));
+  }
+
+  /* Menu modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal-sheet {
+    background: var(--surface);
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 24px 40px;
+  }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .modal-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    text-align: left;
+  }
+  .modal-btn:last-child { border: none; }
+  .modal-btn.danger { color: var(--accent); }
+
+  /* Scrollable area in game */
+  .game-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Saved players */
+  .saved-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .saved-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .saved-chip.selected { background: rgba(255,68,68,0.2); border-color: var(--accent); color: var(--accent); }
+
+  /* Undo btn */
+  .undo-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* 301/501 remaining */
+  .remaining-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--text);
+    letter-spacing: 2px;
+  }
+
+  .remaining-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* Checkout suggestions */
+  .checkout-hint {
+    font-size: 12px;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    margin-top: 4px;
+    min-height: 16px;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- FEEDBACK OVERLAY -->
+<div class="feedback-overlay" id="feedback">
+  <div class="feedback-pill" id="feedback-text">BUST !</div>
+</div>
+
+<!-- MENU MODAL -->
+<div class="modal-overlay" id="menuModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">OPTIONS</div>
+    <button class="modal-btn" onclick="undoLast()">↩ Annuler le dernier tour</button>
+    <button class="modal-btn danger" onclick="confirmRestart()">🔄 Recommencer la partie</button>
+    <button class="modal-btn danger" onclick="goHome()">🏠 Quitter vers l'accueil</button>
+    <button class="modal-btn" onclick="closeModal()">✕ Fermer</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ HOME ══════════════════════════════ -->
+<div class="screen active" id="home">
+  <div class="target-icon">🎯</div>
+  <div class="home-title">FLÉCHETTES</div>
+  <div class="home-sub">Choisir un mode de jeu</div>
+  <div class="mode-grid">
+    <div class="mode-card featured" onclick="openSetup('501')">
+      <span class="mode-emoji">🔥</span>
+      <span class="mode-name">501</span>
+      <span class="mode-desc">Le classique — descendre à 0 exactement</span>
+    </div>
+    <div class="mode-card" onclick="openSetup('301')">
+      <span class="mode-emoji">⚡</span>
+      <span class="mode-name">301</span>
+      <span class="mode-desc">Version rapide</span>
+    </div>
+    <div class="mode-card" onclick="openSetup('cricket')">
+      <span class="mode-emoji">🦗</span>
+      <span class="mode-name">Cricket</span>
+      <span class="mode-desc">Fermer 15-20 + bull</span>
+    </div>
+    <div class="mode-card" onclick="openSetup('killer')">
+      <span class="mode-emoji">💀</span>
+      <span class="mode-name">Killer</span>
+      <span class="mode-desc">Élimine les autres</span>
+    </div>
+    <div class="mode-card" onclick="openSetup('atc')">
+      <span class="mode-emoji">🕐</span>
+      <span class="mode-name">Around</span>
+      <span class="mode-desc">1 à 20 dans l'ordre</span>
+    </div>
+    <div class="mode-card" onclick="openSetup('shanghai')">
+      <span class="mode-emoji">🀄</span>
+      <span class="mode-name">Shanghai</span>
+      <span class="mode-desc">7 rounds, cible par cible</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ SETUP ══════════════════════════════ -->
+<div class="screen" id="setup">
+  <div class="setup-header">
+    <button class="back-btn" onclick="goHome()">← RETOUR</button>
+    <div class="setup-title" id="setup-title">501</div>
+    <div class="setup-subtitle" id="setup-subtitle">Configuration</div>
+  </div>
+  <div class="setup-body">
+
+    <!-- Saved players -->
+    <div class="section" id="saved-section" style="display:none">
+      <div class="section-label">Joueurs sauvegardés</div>
+      <div class="saved-chips" id="saved-chips"></div>
+    </div>
+
+    <!-- Players -->
+    <div class="section">
+      <div class="section-label">Joueurs</div>
+      <div class="player-list" id="player-list"></div>
+      <button class="add-player-btn" onclick="addPlayerField()">+ Ajouter un joueur</button>
+    </div>
+
+    <!-- Mode-specific options -->
+    <div class="section" id="mode-options"></div>
+
+    <button class="start-btn" onclick="startGame()">LANCER LA PARTIE →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ GAME ══════════════════════════════ -->
+<div class="screen" id="game">
+  <div class="game-header">
+    <div>
+      <div class="game-mode-badge" id="game-mode-label">501</div>
+      <div class="game-round" id="game-round-label">MANCHE 1</div>
+    </div>
+    <button class="menu-btn" onclick="openModal()">⋮</button>
+  </div>
+
+  <div class="game-scroll" id="game-scroll-area">
+    <!-- dynamic content per mode -->
+  </div>
+
+  <div class="current-panel" id="current-panel">
+    <div class="current-label">Au tour de</div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <div class="current-name" id="current-player-name">—</div>
+      <button class="undo-btn" onclick="undoThrow()">↩ Effacer</button>
+    </div>
+    <div class="throws-display" id="throws-display">
+      <span style="color:var(--muted);font-size:14px;">Saisir les fléchettes…</span>
+    </div>
+    <div class="checkout-hint" id="checkout-hint"></div>
+    <div class="mod-row" id="mod-row">
+      <button class="key mod" id="mod-double" onclick="toggleMod('D')">✕2 DOUBLE</button>
+      <button class="key mod" id="mod-triple" onclick="toggleMod('T')">✕3 TRIPLE</button>
+      <button class="key mod" id="mod-bull" onclick="toggleMod('BULL')">🎯 BULL</button>
+    </div>
+    <div class="keypad" id="keypad"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ WINNER ══════════════════════════════ -->
+<div class="screen" id="winner">
+  <div class="winner-trophy">🏆</div>
+  <div class="winner-label">Vainqueur</div>
+  <div class="winner-name" id="winner-name">—</div>
+  <div class="final-scores" id="final-scores"></div>
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="goHome()">🏠 Accueil</button>
+    <button class="btn-primary" onclick="restartSameGame()">🔄 Rejouer</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let currentMode = '501';
+let players = [];
+let currentPlayerIdx = 0;
+let round = 1;
+let gameHistory = [];
+let currentThrows = [];
+let currentMod = null;
+let gameOptions = {};
+let savedPlayers = JSON.parse(localStorage.getItem('dart_players') || '[]');
+
+// Mode-specific state
+let cricketState = {};
+let killerState = {};
+let atcState = {};
+let shanghaiState = {};
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  closeModal();
+  showScreen('home');
+}
+
+// ════════════════════════════════════════════
+// SETUP
+// ════════════════════════════════════════════
+function openSetup(mode) {
+  currentMode = mode;
+  showScreen('setup');
+
+  const titles = {
+    '501': ['501', 'Descendre à zéro exactement'],
+    '301': ['301', 'Version courte du 501'],
+    'cricket': ['Cricket', 'Fermer 15, 16, 17, 18, 19, 20 + Bull'],
+    'killer': ['Killer', 'Chaque joueur a 5 vies — tue les autres'],
+    'atc': ['Around the Clock', 'Toucher 1 à 20 dans l'ordre'],
+    'shanghai': ['Shanghai', '7 rounds, une cible par round'],
+  };
+  document.getElementById('setup-title').textContent = titles[mode][0];
+  document.getElementById('setup-subtitle').textContent = titles[mode][1];
+
+  // Populate player list
+  const list = document.getElementById('player-list');
+  list.innerHTML = '';
+  addPlayerField();
+  addPlayerField();
+
+  // Saved players
+  renderSavedChips();
+
+  // Mode-specific options
+  const opts = document.getElementById('mode-options');
+  opts.innerHTML = '';
+
+  if (mode === '501' || mode === '301') {
+    opts.innerHTML = `
+      <div class="section-label">Options</div>
+      <div class="option-row">
+        <div>
+          <div class="option-label">Double out</div>
+          <div class="option-desc">Terminer sur une case double obligatoire</div>
+        </div>
+        <div class="toggle" id="toggle-dblout" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="option-row">
+        <div>
+          <div class="option-label">Double in</div>
+          <div class="option-desc">Commencer sur une case double obligatoire</div>
+        </div>
+        <div class="toggle" id="toggle-dblin" onclick="this.classList.toggle('on')"></div>
+      </div>
+    `;
+  }
+
+  if (mode === 'killer') {
+    opts.innerHTML = `
+      <div class="section-label">Nombre de vies</div>
+      <div class="score-selector">
+        ${[3,4,5,7].map(n => `<div class="score-chip${n===5?' active':''}" onclick="selectChip(this,'lives')">${n}</div>`).join('')}
+      </div>
+    `;
+    gameOptions.lives = 5;
+  }
+}
+
+function renderSavedChips() {
+  const sec = document.getElementById('saved-section');
+  const container = document.getElementById('saved-chips');
+  if (savedPlayers.length === 0) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  container.innerHTML = savedPlayers.map(p =>
+    `<div class="saved-chip" onclick="toggleSavedPlayer(this,'${p}')">${p}</div>`
+  ).join('');
+}
+
+function toggleSavedPlayer(el, name) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    addPlayerField(name);
+  } else {
+    // Remove field with this name
+    document.querySelectorAll('#player-list .player-item input').forEach(inp => {
+      if (inp.value === name) inp.closest('.player-item').remove();
+    });
+  }
+}
+
+function addPlayerField(name = '') {
+  const list = document.getElementById('player-list');
+  const div = document.createElement('div');
+  div.className = 'player-item';
+  div.innerHTML = `
+    <input type="text" placeholder="Prénom du joueur" value="${name}" maxlength="12">
+    <button class="del-btn" onclick="this.closest('.player-item').remove()">✕</button>
+  `;
+  list.appendChild(div);
+  if (!name) div.querySelector('input').focus();
+}
+
+function selectChip(el, key) {
+  el.closest('.score-selector').querySelectorAll('.score-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  gameOptions[key] = parseInt(el.textContent);
+}
+
+// ════════════════════════════════════════════
+// START GAME
+// ════════════════════════════════════════════
+function startGame() {
+  const inputs = document.querySelectorAll('#player-list .player-item input');
+  const names = [...inputs].map(i => i.value.trim()).filter(Boolean);
+  if (names.length < 1) { alert('Ajoute au moins un joueur !'); return; }
+
+  // Save players
+  names.forEach(n => { if (!savedPlayers.includes(n)) savedPlayers.push(n); });
+  localStorage.setItem('dart_players', JSON.stringify(savedPlayers));
+
+  // Read options
+  gameOptions.doubleOut = document.getElementById('toggle-dblout')?.classList.contains('on') || false;
+  gameOptions.doubleIn = document.getElementById('toggle-dblin')?.classList.contains('on') || false;
+
+  // Init players
+  const startScore = currentMode === '301' ? 301 : currentMode === '501' ? 501 : 0;
+  players = names.map((name, i) => ({
+    name,
+    score: startScore,
+    rounds: 0,
+    darts: 0,
+    totalPoints: 0,
+    lives: gameOptions.lives || 5,
+    number: null, // killer
+    isKiller: false,
+    eliminated: false,
+    atcTarget: 1,
+    shanghaiScore: 0,
+    color: ['#ff4444','#ff8800','#00e676','#2196f3','#9c27b0','#e91e63'][i % 6]
+  }));
+
+  currentPlayerIdx = 0;
+  round = 1;
+  gameHistory = [];
+  currentThrows = [];
+  currentMod = null;
+
+  // Mode-specific init
+  if (currentMode === 'cricket') initCricket();
+  if (currentMode === 'killer') initKiller();
+
+  showScreen('game');
+  renderGame();
+}
+
+// ════════════════════════════════════════════
+// RENDER GAME
+// ════════════════════════════════════════════
+function renderGame() {
+  const p = players[currentPlayerIdx];
+  document.getElementById('game-mode-label').textContent = currentMode.toUpperCase();
+  document.getElementById('game-round-label').textContent = `MANCHE ${round}`;
+  document.getElementById('current-player-name').textContent = p.name.toUpperCase();
+
+  renderScrollArea();
+  renderThrowsDisplay();
+  renderKeypad();
+  updateCheckoutHint();
+
+  // Hide mod row for modes that don't need it
+  const modRow = document.getElementById('mod-row');
+  if (['cricket','killer'].includes(currentMode)) {
+    modRow.style.display = 'none';
+  } else {
+    modRow.style.display = 'grid';
+  }
+}
+
+function renderScrollArea() {
+  const area = document.getElementById('game-scroll-area');
+  if (currentMode === '501' || currentMode === '301') renderScoreTable(area);
+  else if (currentMode === 'cricket') renderCricket(area);
+  else if (currentMode === 'killer') renderKiller(area);
+  else if (currentMode === 'atc') renderATC(area);
+  else if (currentMode === 'shanghai') renderShanghai(area);
+}
+
+// ── 501/301 scoreboard ──
+function renderScoreTable(area) {
+  const rows = players.map((p, i) => {
+    const isCurrent = i === currentPlayerIdx;
+    const avg = p.darts > 0 ? ((p.totalPoints / p.darts) * 3).toFixed(1) : '—';
+    return `
+      <tr class="score-row ${isCurrent ? 'current-player' : ''}">
+        <td>
+          <div class="player-name-cell">
+            <div class="player-avatar" style="${isCurrent ? '' : `background:${p.color}22;color:${p.color}`}">
+              ${p.name[0].toUpperCase()}
+            </div>
+            <div>
+              <div>${p.name}</div>
+              <div class="score-hint">Moy: ${avg} pts/volée</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="remaining-big" style="color:${p.score <= 50 ? 'var(--accent)' : 'var(--text)'}">${p.score}</div>
+          <div class="remaining-label">restants</div>
+        </td>
+      </tr>`;
+  }).join('');
+  area.innerHTML = `
+    <div class="scoreboard">
+      <table class="score-table">${rows}</table>
+    </div>`;
+}
+
+// ── Cricket ──
+function initCricket() {
+  const numbers = [15,16,17,18,19,20,'B'];
+  cricketState = {
+    sections: {},
+    scores: players.map(() => 0)
+  };
+  numbers.forEach(n => {
+    cricketState.sections[n] = {
+      marks: players.map(() => 0),
+      closed: false
+    };
+  });
+}
+
+function renderCricket(area) {
+  const numbers = [20,19,18,17,16,15,'B'];
+  const rows = numbers.map(n => {
+    const sec = cricketState.sections[n];
+    const allClosed = sec.marks.every(m => m >= 3);
+    const playerMarks = players.map((p, i) => {
+      const m = sec.marks[i];
+      let vis = '';
+      if (m === 1) vis = '╱';
+      else if (m === 2) vis = '✕';
+      else if (m >= 3) vis = '⊙';
+      const owned = m >= 3 ? '<div class="cricket-owned">FERMÉ</div>' : '';
+      return `
+        <div class="cricket-marks" onclick="addCricketMark(${JSON.stringify(n)}, ${i})">
+          <div class="cricket-marks-name">${p.name.substring(0,6)}</div>
+          <div class="cricket-marks-visual"><span class="mark" style="color:${m>0?p.color:'var(--muted)'}">${vis||'○'}</span></div>
+          ${owned}
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="cricket-row${allClosed ? ' closed' : ''}">
+        <div class="cricket-number" style="color:${n==='B'?'var(--gold)':'var(--text)'}">${n}</div>
+        <div class="cricket-players">${playerMarks}</div>
+        <div style="padding:0 12px;font-family:'Bebas Neue';font-size:20px;color:var(--muted)">
+          ${sec.marks.map((m,i)=>m>=3?`<span style="color:${players[i].color}">${cricketState.scores[i]}</span>`:'').join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  const scoreRow = players.map((p,i) =>
+    `<div style="text-align:center;padding:8px 12px">
+      <div style="font-size:11px;color:var(--muted)">${p.name}</div>
+      <div style="font-family:'Bebas Neue';font-size:24px;color:${p.color}">${cricketState.scores[i]}</div>
+    </div>`
+  ).join('');
+
+  area.innerHTML = `
+    <div style="display:flex;justify-content:flex-end;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border)">
+      ${scoreRow}
+    </div>
+    <div class="cricket-board">${rows}</div>`;
+}
+
+function addCricketMark(num, playerIdx) {
+  if (playerIdx !== currentPlayerIdx) return;
+  const sec = cricketState.sections[num];
+  if (sec.marks[playerIdx] < 3) sec.marks[playerIdx]++;
+  else {
+    // Already closed for this player, add points if not globally closed
+    const allClosed = sec.marks.every(m => m >= 3);
+    if (!allClosed) {
+      const val = num === 'B' ? 25 : num;
+      cricketState.scores[playerIdx] += val;
+    }
+  }
+  // Commit throw
+  commitThrow(num === 'B' ? 25 : num);
+  checkCricketWin();
+}
+
+function checkCricketWin() {
+  // Win: all sections closed AND highest score
+  const numbers = [15,16,17,18,19,20,'B'];
+  const allClosed = numbers.every(n => cricketState.sections[n].marks.every(m => m >= 3));
+  const maxScore = Math.max(...cricketState.scores);
+  const winnerIdx = cricketState.scores.indexOf(maxScore);
+
+  if (allClosed) {
+    showWinner(players[winnerIdx].name);
+    return;
+  }
+  // Also win if one player has all sections and highest score
+  players.forEach((p, i) => {
+    const allMine = numbers.every(n => cricketState.sections[n].marks[i] >= 3);
+    if (allMine && cricketState.scores[i] >= Math.max(...cricketState.scores)) {
+      showWinner(p.name);
+    }
+  });
+}
+
+// ── Killer ──
+function initKiller() {
+  killerState = {
+    phase: 'assign', // 'assign' then 'play'
+    numbers: players.map(() => null),
+  };
+}
+
+function renderKiller(area) {
+  if (killerState.phase === 'assign') {
+    const rows = players.map((p, i) => {
+      const isCurrent = i === currentPlayerIdx;
+      return `
+        <tr class="score-row ${isCurrent ? 'current-player' : ''}">
+          <td>
+            <div class="player-name-cell">
+              <div class="player-avatar" style="background:${p.color}22;color:${p.color}">${p.name[0]}</div>
+              <div>${p.name}</div>
+            </div>
+          </td>
+          <td>
+            <div class="remaining-big">${killerState.numbers[i] !== null ? killerState.numbers[i] : '?'}</div>
+            <div class="remaining-label">numéro</div>
+          </td>
+        </tr>`;
+    }).join('');
+    area.innerHTML = `
+      <div style="padding:12px 16px">
+        <div class="killer-info">Phase 1 : chaque joueur tire son numéro en touchant une case sur la cible.<br>Entrez le numéro touché ci-dessous.</div>
+      </div>
+      <div class="scoreboard">
+        <table class="score-table">${rows}</table>
+      </div>`;
+  } else {
+    const rows = players.map((p, i) => {
+      const isCurrent = i === currentPlayerIdx;
+      const lives = '<span class="life-dot">❤️</span>'.repeat(p.lives) + '<span class="life-dot" style="opacity:0.2">🖤</span>'.repeat(gameOptions.lives - p.lives);
+      return `
+        <tr class="score-row ${isCurrent ? 'current-player' : ''} ${p.eliminated ? 'eliminated' : ''}">
+          <td>
+            <div class="player-name-cell">
+              <div class="player-avatar" style="background:${p.color}22;color:${p.color}">${p.name[0]}</div>
+              <div>
+                <div>${p.name}${p.isKiller ? ' 💀' : ''}</div>
+                <div class="score-hint">Numéro : ${p.number}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="killer-lives">${lives}</div>
+          </td>
+        </tr>`;
+    }).join('');
+    area.innerHTML = `
+      <div style="padding:12px 16px">
+        <div class="killer-info">Touche TON numéro (${players[currentPlayerIdx].number}) pour devenir Killer💀, puis touche les numéros adverses pour ôter des vies.</div>
+      </div>
+      <div class="scoreboard">
+        <table class="score-table">${rows}</table>
+      </div>`;
+  }
+}
+
+// ── Around the Clock ──
+function renderATC(area) {
+  const cells = Array.from({length:20},(_,i)=>i+1).concat(['Bull']).map(n => {
+    const hit = players.map(p => p.atcTarget > (n === 'Bull' ? 21 : n));
+    const isCurrent = players[currentPlayerIdx].atcTarget === (n === 'Bull' ? 21 : n);
+    const allHit = hit.every(Boolean);
+    return `
+      <div class="atc-cell ${allHit ? 'hit' : ''} ${isCurrent ? 'current' : ''}">
+        <div class="atc-num" style="color:${n==='Bull'?'var(--gold)':'var(--text)'}">${n === 'Bull' ? '🎯' : n}</div>
+        ${allHit ? '<div class="atc-check">✓</div>' : ''}
+        <div style="font-size:10px;color:var(--muted);margin-top:2px">
+          ${players.filter((_,i)=>hit[i]).map(p=>`<span style="color:${p.color}">●</span>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  const progress = players.map(p => `
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border)">
+      <div style="width:8px;height:8px;border-radius:50%;background:${p.color}"></div>
+      <div style="flex:1;font-weight:600">${p.name}</div>
+      <div style="font-family:'Bebas Neue';font-size:18px;color:${p.color}">→ ${p.atcTarget > 20 ? 'BULL' : p.atcTarget}</div>
+    </div>`).join('');
+
+  area.innerHTML = progress + `<div class="atc-board">${cells}</div>`;
+}
+
+// ── Shanghai ──
+function renderShanghai(area) {
+  const target = round;
+  area.innerHTML = `
+    <div class="shanghai-round-display">
+      ROUND ${round}/7 — CIBLE
+      <span class="shanghai-target">${target}</span>
+    </div>
+    <div class="scoreboard">
+      <table class="score-table">
+        ${players.map((p,i) => `
+          <tr class="score-row ${i===currentPlayerIdx?'current-player':''}">
+            <td>
+              <div class="player-name-cell">
+                <div class="player-avatar" style="background:${p.color}22;color:${p.color}">${p.name[0]}</div>
+                <div>${p.name}</div>
+              </div>
+            </td>
+            <td>
+              <div class="remaining-big">${p.shanghaiScore}</div>
+              <div class="remaining-label">points</div>
+            </td>
+          </tr>`).join('')}
+      </table>
+    </div>`;
+}
+
+// ════════════════════════════════════════════
+// KEYPAD
+// ════════════════════════════════════════════
+function renderKeypad() {
+  const kp = document.getElementById('keypad');
+  const modRow = document.getElementById('mod-row');
+
+  if (currentMode === 'cricket') {
+    // Cricket: tap numbers directly on board
+    kp.innerHTML = `<button class="key action-confirm" style="grid-column:span 4;font-size:17px;letter-spacing:2px" onclick="nextPlayerTurn()">PROCHAIN JOUEUR →</button>`;
+    modRow.style.display = 'none';
+    return;
+  }
+
+  if (currentMode === 'killer') {
+    if (killerState.phase === 'assign') {
+      const numKeys = Array.from({length:20},(_,i)=>i+1).map(n =>
+        `<button class="key" onclick="assignKillerNumber(${n})">${n}</button>`
+      ).join('');
+      kp.innerHTML = numKeys + `<button class="key miss" onclick="assignKillerNumber(25)">🎯 Bull</button>`;
+    } else {
+      const numKeys = Array.from({length:20},(_,i)=>i+1).map(n =>
+        `<button class="key" onclick="killerThrow(${n})">${n}</button>`
+      ).join('');
+      kp.innerHTML = numKeys + `<button class="key miss" onclick="killerThrow(25)">🎯 Bull</button><button class="key miss" onclick="nextPlayerTurn()">MISS →</button>`;
+    }
+    modRow.style.display = 'none';
+    return;
+  }
+
+  if (currentMode === 'atc') {
+    kp.innerHTML = `
+      <button class="key action-confirm" onclick="atcHit()">✓ TOUCHÉ</button>
+      <button class="key miss" onclick="atcMiss()">✗ RATÉ</button>
+      <button class="key mod" onclick="atcDouble()">✕2 DBL</button>
+      <button class="key mod" style="background:rgba(255,215,0,0.15);border-color:rgba(255,215,0,0.3);color:var(--gold)" onclick="atcBull()">🎯 BULL FIN</button>`;
+    modRow.style.display = 'none';
+    return;
+  }
+
+  if (currentMode === 'shanghai') {
+    const t = round;
+    kp.innerHTML = `
+      <button class="key" onclick="shanghaiScore(${t})">S${t} (+${t})</button>
+      <button class="key mod" onclick="shanghaiScore(${t*2})">D${t} (+${t*2})</button>
+      <button class="key mod" onclick="shanghaiScore(${t*3})">T${t} (+${t*3})</button>
+      <button class="key miss" onclick="shanghaiMiss()">✗ RATÉ</button>
+      <button class="key action-confirm" style="grid-column:span 4" onclick="shanghaiNextPlayer()">PROCHAIN JOUEUR →</button>`;
+    modRow.style.display = 'none';
+    return;
+  }
+
+  // 501 / 301 keypad
+  const keys = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25];
+  const keyHtml = keys.map(n => `<button class="key" onclick="addThrow(${n})">${n === 25 ? '🎯' : n}</button>`).join('');
+  kp.innerHTML = keyHtml +
+    `<button class="key miss" onclick="addThrow(0)">MISS</button>` +
+    `<button class="key action-del" onclick="undoThrow()">⌫</button>` +
+    `<button class="key action-confirm" onclick="confirmTurn()">✓ OK</button>`;
+
+  modRow.style.display = 'grid';
+  // Reset mod UI
+  document.getElementById('mod-double').classList.remove('active');
+  document.getElementById('mod-triple').classList.remove('active');
+  document.getElementById('mod-bull').classList.remove('active');
+}
+
+// ════════════════════════════════════════════
+// 501 / 301 THROW LOGIC
+// ════════════════════════════════════════════
+function toggleMod(mod) {
+  if (currentMod === mod) {
+    currentMod = null;
+  } else {
+    currentMod = mod;
+  }
+  document.getElementById('mod-double').classList.toggle('active', currentMod === 'D');
+  document.getElementById('mod-triple').classList.toggle('active', currentMod === 'T');
+  document.getElementById('mod-bull').classList.toggle('active', currentMod === 'BULL');
+}
+
+function addThrow(base) {
+  if (currentThrows.length >= 3) return;
+  let value = base;
+  let label = String(base);
+
+  if (currentMod === 'BULL') { value = 50; label = 'BULL'; }
+  else if (currentMod === 'D') { value = base * 2; label = `D${base}`; }
+  else if (currentMod === 'T') { value = base * 3; label = `T${base}`; }
+
+  currentThrows.push({ value, label });
+  currentMod = null;
+  document.getElementById('mod-double').classList.remove('active');
+  document.getElementById('mod-triple').classList.remove('active');
+  document.getElementById('mod-bull').classList.remove('active');
+
+  renderThrowsDisplay();
+  updateCheckoutHint();
+
+  if (currentThrows.length === 3) confirmTurn();
+}
+
+function undoThrow() {
+  if (currentThrows.length > 0) {
+    currentThrows.pop();
+    renderThrowsDisplay();
+    updateCheckoutHint();
+  }
+}
+
+function confirmTurn() {
+  if (currentThrows.length === 0) return;
+  const p = players[currentPlayerIdx];
+  const sum = currentThrows.reduce((a, t) => a + t.value, 0);
+
+  if (p.score - sum < 0) {
+    showFeedback('BUST !', 'red');
+    currentThrows = [];
+    renderThrowsDisplay();
+    nextPlayerTurn();
+    return;
+  }
+  if (p.score - sum === 1) {
+    showFeedback('BUST !', 'red');
+    currentThrows = [];
+    renderThrowsDisplay();
+    nextPlayerTurn();
+    return;
+  }
+  if (gameOptions.doubleOut && p.score - sum === 0) {
+    // Last throw must be double
+    const last = currentThrows[currentThrows.length - 1];
+    if (!last.label.startsWith('D') && last.label !== 'BULL') {
+      showFeedback('DOUBLE OUT !', 'red');
+      currentThrows = [];
+      renderThrowsDisplay();
+      nextPlayerTurn();
+      return;
+    }
+  }
+
+  gameHistory.push(JSON.parse(JSON.stringify({ players, currentPlayerIdx, round, currentThrows })));
+
+  p.score -= sum;
+  p.darts += currentThrows.length;
+  p.totalPoints += sum;
+  p.rounds++;
+
+  if (p.score === 0) {
+    showWinner(p.name);
+    return;
+  }
+
+  currentThrows = [];
+  renderThrowsDisplay();
+  nextPlayerTurn();
+}
+
+function commitThrow(val) {
+  // Used by cricket/other modes
+  const p = players[currentPlayerIdx];
+  p.darts++;
+  p.totalPoints += val;
+}
+
+function renderThrowsDisplay() {
+  const area = document.getElementById('throws-display');
+  if (currentThrows.length === 0) {
+    area.innerHTML = '<span style="color:var(--muted);font-size:14px">Saisir les fléchettes…</span>';
+    return;
+  }
+  const sum = currentThrows.reduce((a, t) => a + t.value, 0);
+  const chips = currentThrows.map(t =>
+    `<div class="throw-chip pending">${t.label}</div>`
+  ).join('');
+  area.innerHTML = chips + `<div class="throw-total">= <span>${sum}</span></div>`;
+}
+
+function updateCheckoutHint() {
+  const hint = document.getElementById('checkout-hint');
+  if (currentMode !== '501' && currentMode !== '301') { hint.textContent = ''; return; }
+  const p = players[currentPlayerIdx];
+  const sum = currentThrows.reduce((a, t) => a + t.value, 0);
+  const remaining = p.score - sum;
+
+  if (remaining <= 0 || remaining > 170) { hint.textContent = ''; return; }
+
+  const checkouts = {
+    170:'T20 T20 Bull', 167:'T20 T19 Bull', 164:'T20 T18 Bull', 161:'T20 T17 Bull',
+    160:'T20 T20 D20', 158:'T20 T20 D19', 157:'T20 T19 D20', 156:'T20 T20 D18',
+    155:'T20 T19 D19', 154:'T20 T18 D20', 153:'T20 T19 D18', 152:'T20 T20 D16',
+    100:'T20 D20', 99:'T19 D21', 60:'S20 D20', 50:'Bull', 40:'D20', 32:'D16', 24:'D12', 16:'D8',
+  };
+  if (checkouts[remaining]) {
+    hint.textContent = `💡 Checkout: ${checkouts[remaining]}`;
+  } else if (remaining <= 40 && remaining % 2 === 0) {
+    hint.textContent = `💡 D${remaining / 2}`;
+  } else {
+    hint.textContent = '';
+  }
+}
+
+// ════════════════════════════════════════════
+// AROUND THE CLOCK
+// ════════════════════════════════════════════
+function atcHit() {
+  const p = players[currentPlayerIdx];
+  if (p.atcTarget <= 20) p.atcTarget++;
+  else { showWinner(p.name); return; }
+  currentThrows.push({ value: p.atcTarget - 1, label: `${p.atcTarget - 1}` });
+  if (currentThrows.length >= 3) { atcNextPlayer(); return; }
+  renderGame();
+}
+
+function atcDouble() {
+  const p = players[currentPlayerIdx];
+  if (p.atcTarget <= 19) { p.atcTarget += 2; }
+  else if (p.atcTarget === 20) { p.atcTarget = 21; }
+  currentThrows.push({ value: p.atcTarget, label: `D-${p.atcTarget}` });
+  if (currentThrows.length >= 3 || p.atcTarget > 20) {
+    if (p.atcTarget > 20) { showWinner(p.name); return; }
+    atcNextPlayer();
+  } else renderGame();
+}
+
+function atcBull() {
+  const p = players[currentPlayerIdx];
+  p.atcTarget = 22;
+  showWinner(p.name);
+}
+
+function atcMiss() {
+  currentThrows.push({ value: 0, label: 'MISS' });
+  if (currentThrows.length >= 3) atcNextPlayer();
+  else renderGame();
+}
+
+function atcNextPlayer() {
+  currentThrows = [];
+  nextPlayerTurn();
+}
+
+// ════════════════════════════════════════════
+// SHANGHAI
+// ════════════════════════════════════════════
+function shanghaiScore(val) {
+  currentThrows.push({ value: val, label: `+${val}` });
+  players[currentPlayerIdx].shanghaiScore += val;
+  renderGame();
+}
+
+function shanghaiMiss() {
+  currentThrows.push({ value: 0, label: 'MISS' });
+  renderGame();
+}
+
+function shanghaiNextPlayer() {
+  currentThrows = [];
+  const allDone = currentPlayerIdx === players.length - 1;
+  if (allDone && round >= 7) {
+    // Game over
+    const best = players.reduce((a, b) => b.shanghaiScore > a.shanghaiScore ? b : a);
+    showWinner(best.name);
+    return;
+  }
+  if (allDone) round++;
+  nextPlayerTurn(true);
+}
+
+// ════════════════════════════════════════════
+// KILLER
+// ════════════════════════════════════════════
+function assignKillerNumber(num) {
+  const p = players[currentPlayerIdx];
+  if (killerState.numbers.includes(num)) {
+    showFeedback('DÉJÀ PRIS !', 'red');
+    return;
+  }
+  p.number = num;
+  killerState.numbers[currentPlayerIdx] = num;
+  currentThrows.push({ value: num, label: String(num) });
+
+  if (currentPlayerIdx === players.length - 1) {
+    killerState.phase = 'play';
+    currentPlayerIdx = 0;
+    currentThrows = [];
+    renderGame();
+  } else {
+    nextPlayerTurn();
+  }
+}
+
+function killerThrow(num) {
+  const p = players[currentPlayerIdx];
+  currentThrows.push({ value: num, label: String(num) });
+
+  if (!p.isKiller) {
+    // Trying to become killer
+    if (num === p.number) {
+      p.isKiller = true;
+      showFeedback('KILLER !', 'green');
+    }
+  } else {
+    // Target another player
+    const target = players.find(pl => pl.number === num && pl !== p);
+    if (target && !target.eliminated) {
+      target.lives--;
+      if (target.lives <= 0) {
+        target.eliminated = true;
+        showFeedback(`${target.name} ÉLIMINÉ !`, 'red');
+      } else {
+        showFeedback(`-1 VIE`, 'red');
+      }
+    }
+    // Check win
+    const alive = players.filter(pl => !pl.eliminated);
+    if (alive.length === 1) { showWinner(alive[0].name); return; }
+  }
+
+  if (currentThrows.length >= 3) {
+    currentThrows = [];
+    nextPlayerTurn();
+  } else renderGame();
+}
+
+// ════════════════════════════════════════════
+// NEXT PLAYER
+// ════════════════════════════════════════════
+function nextPlayerTurn(skipRound = false) {
+  currentThrows = [];
+  let next = currentPlayerIdx;
+  let loops = 0;
+  do {
+    next = (next + 1) % players.length;
+    loops++;
+    if (loops > players.length) break;
+  } while (players[next].eliminated);
+
+  if (!skipRound && next <= currentPlayerIdx && currentMode !== 'shanghai') {
+    round++;
+  }
+  currentPlayerIdx = next;
+  renderGame();
+}
+
+// ════════════════════════════════════════════
+// FEEDBACK OVERLAY
+// ════════════════════════════════════════════
+function showFeedback(text, type = 'red') {
+  const overlay = document.getElementById('feedback');
+  const pill = document.getElementById('feedback-text');
+  pill.textContent = text;
+  pill.className = 'feedback-pill' + (type === 'green' ? ' green' : type === 'gold' ? ' gold' : '');
+  overlay.classList.add('show');
+  setTimeout(() => overlay.classList.remove('show'), 1200);
+}
+
+// ════════════════════════════════════════════
+// WINNER
+// ════════════════════════════════════════════
+function showWinner(name) {
+  document.getElementById('winner-name').textContent = name.toUpperCase();
+
+  // Final scores
+  const sorted = [...players].sort((a, b) => {
+    if (currentMode === '501' || currentMode === '301') return a.score - b.score;
+    if (currentMode === 'shanghai') return b.shanghaiScore - a.shanghaiScore;
+    return 0;
+  });
+
+  document.getElementById('final-scores').innerHTML = sorted.map((p, i) => `
+    <div class="final-score-row ${i === 0 ? 'first' : ''}">
+      <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} ${p.name}</span>
+      <span>
+        ${currentMode === '501' || currentMode === '301' ? p.score + ' restants' : ''}
+        ${currentMode === 'shanghai' ? p.shanghaiScore + ' pts' : ''}
+        ${currentMode === 'cricket' ? (cricketState.scores?.[players.indexOf(p)] || 0) + ' pts' : ''}
+      </span>
+    </div>`).join('');
+
+  showScreen('winner');
+}
+
+// ════════════════════════════════════════════
+// UNDO
+// ════════════════════════════════════════════
+function undoLast() {
+  if (gameHistory.length === 0) { closeModal(); return; }
+  const snap = gameHistory.pop();
+  players = snap.players;
+  currentPlayerIdx = snap.currentPlayerIdx;
+  round = snap.round;
+  currentThrows = [];
+  closeModal();
+  renderGame();
+}
+
+// ════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════
+function openModal() { document.getElementById('menuModal').classList.add('show'); }
+function closeModal() { document.getElementById('menuModal').classList.remove('show'); }
+
+function confirmRestart() {
+  closeModal();
+  restartSameGame();
+}
+
+function restartSameGame() {
+  openSetup(currentMode);
+  showScreen('setup');
+}
+
+</script>
+</body>
+</html>

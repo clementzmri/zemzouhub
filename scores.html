@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>📊 Scores</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b10;
+    --surface: #10151e;
+    --surface2: #161d28;
+    --border: #1e2a38;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --silver: #94a3b8;
+    --bronze: #cd7f32;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #e2eaf4;
+    --muted: #4a6080;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow: hidden;
+  }
+
+  .screen { display: none; flex-direction: column; height: 100vh; height: -webkit-fill-available; }
+  .screen.active { display: flex; }
+
+  /* ══════════ SETUP SCREEN ══════════ */
+  #setup {
+    background: radial-gradient(ellipse at 50% 0%, #0a1520 0%, var(--bg) 55%);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .setup-header {
+    padding: 56px 24px 24px;
+    flex-shrink: 0;
+  }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 54px;
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .page-title span { color: var(--accent); }
+
+  .page-sub {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 5px;
+  }
+
+  .setup-body { padding: 0 24px 60px; }
+
+  .section { margin-bottom: 28px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Game name input */
+  .game-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 16px 18px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 10px;
+  }
+  .game-input:focus { border-color: var(--accent); }
+  .game-input::placeholder { color: var(--muted); }
+
+  /* Presets */
+  .preset-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .preset-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-chip:active { transform: scale(0.95); border-color: var(--accent); color: var(--accent); }
+
+  /* Players */
+  .players-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  .player-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; min-height: 36px; }
+
+  .player-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 100px;
+    padding: 7px 12px 7px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    animation: chip-pop 0.2s ease-out;
+    cursor: default;
+  }
+
+  @keyframes chip-pop {
+    from { transform: scale(0.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .chip-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .chip-x { color: rgba(255,255,255,0.4); cursor: pointer; font-size: 13px; margin-left: 2px; }
+  .chip-x:active { color: var(--red); }
+
+  .add-row { display: flex; gap: 8px; }
+
+  .add-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-input:focus { border-color: var(--accent); }
+  .add-input::placeholder { color: var(--muted); }
+
+  .add-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #050b12;
+    font-size: 22px;
+    font-weight: 900;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .add-btn:active { transform: scale(0.9); }
+
+  /* Saved */
+  .saved-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .saved-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .saved-pill.added { background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.3); color: var(--accent); }
+  .saved-pill:active { transform: scale(0.94); }
+
+  /* Score options */
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .option-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option-card.active { background: rgba(56,189,248,0.08); border-color: var(--accent); }
+  .option-card:active { transform: scale(0.97); }
+
+  .option-icon { font-size: 22px; margin-bottom: 6px; }
+  .option-title { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
+  .option-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .option-card.active .option-title { color: var(--accent); }
+
+  /* Start btn */
+  .start-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #0284c7, var(--accent));
+    border: none;
+    border-radius: var(--radius);
+    color: #050b12;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    padding: 20px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+    box-shadow: 0 8px 28px rgba(56,189,248,0.3);
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled { opacity: 0.35; }
+
+  /* ══════════ GAME SCREEN ══════════ */
+  #game {
+    background: var(--bg);
+  }
+
+  .game-header {
+    padding: 52px 20px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .game-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--accent);
+  }
+
+  .game-round-badge {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-btns { display: flex; gap: 8px; }
+
+  .icon-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 16px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:active { border-color: var(--accent); color: var(--accent); }
+
+  /* Scoreboard */
+  .scoreboard {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    gap: 12px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-row.leader {
+    border-color: rgba(251,191,36,0.4);
+    background: rgba(251,191,36,0.06);
+  }
+
+  .rank-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .player-info { flex: 1; min-width: 0; }
+
+  .player-name {
+    font-size: 18px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .player-stats {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 1px;
+  }
+
+  /* Score display */
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .score-minus-btn, .score-plus-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .score-minus-btn {
+    background: rgba(248,113,113,0.15);
+    color: var(--red);
+  }
+  .score-plus-btn {
+    background: rgba(74,222,128,0.15);
+    color: var(--green);
+  }
+
+  .score-minus-btn:active { transform: scale(0.88); background: rgba(248,113,113,0.3); }
+  .score-plus-btn:active { transform: scale(0.88); background: rgba(74,222,128,0.3); }
+
+  .score-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    min-width: 54px;
+    text-align: center;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    line-height: 1;
+  }
+
+  /* Score change flash */
+  @keyframes score-up {
+    0% { transform: translateY(0); color: var(--green); }
+    50% { transform: translateY(-4px); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes score-down {
+    0% { transform: translateY(0); color: var(--red); }
+    50% { transform: translateY(4px); }
+    100% { transform: translateY(0); }
+  }
+
+  .flash-up { animation: score-up 0.3s ease-out; }
+  .flash-down { animation: score-down 0.3s ease-out; }
+
+  /* Delta pill */
+  .delta-pill {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 20px;
+    opacity: 0;
+    animation: delta-show 1.5s ease-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes delta-show {
+    0% { opacity: 0; transform: translateY(0); }
+    20% { opacity: 1; transform: translateY(-4px); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-10px); }
+  }
+
+  .delta-up { background: rgba(74,222,128,0.2); color: var(--green); }
+  .delta-down { background: rgba(248,113,113,0.2); color: var(--red); }
+
+  /* Quick add row */
+  .quick-add-row {
+    padding: 10px 16px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .quick-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .quick-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .quick-btn {
+    flex: 1;
+    min-width: 48px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    padding: 10px 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .quick-btn:active { transform: scale(0.94); border-color: var(--accent); }
+  .quick-btn.neg { color: var(--red); }
+
+  /* Selected player for quick add */
+  .selected-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .selected-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .selected-name { font-size: 14px; font-weight: 800; flex: 1; }
+  .selected-hint { font-size: 11px; color: var(--muted); }
+
+  /* Custom input row */
+  .custom-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .custom-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .custom-input:focus { border-color: var(--accent); }
+  .custom-input::placeholder { color: var(--muted); }
+
+  .custom-apply-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #050b12;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .custom-apply-btn:active { transform: scale(0.94); }
+
+  /* Footer btns */
+  .game-footer {
+    padding: 10px 16px 32px;
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .footer-btn {
+    flex: 1;
+    border-radius: var(--radius);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+    border: none;
+    text-align: center;
+  }
+
+  .footer-btn.primary { background: linear-gradient(135deg, #0284c7, var(--accent)); color: #050b12; }
+  .footer-btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+  .footer-btn.danger { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25); color: var(--red); }
+  .footer-btn:active { transform: scale(0.96); }
+
+  /* Winner overlay */
+  .winner-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    backdrop-filter: blur(8px);
+  }
+  .winner-overlay.show { display: flex; }
+
+  .winner-trophy { font-size: 80px; margin-bottom: 16px; animation: trophy-pop 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes trophy-pop {
+    from { transform: scale(0) rotate(-20deg); }
+    to { transform: scale(1) rotate(0deg); }
+  }
+
+  .winner-sub-label { font-size: 12px; color: var(--muted); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 8px; }
+
+  .winner-name-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(251,191,36,0.5);
+    margin-bottom: 8px;
+    text-align: center;
+    line-height: 1;
+    animation: trophy-pop 0.5s 0.1s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  .winner-score-line { font-size: 18px; color: var(--muted); margin-bottom: 32px; font-weight: 700; }
+
+  .final-podium {
+    width: 100%;
+    max-width: 340px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 28px;
+  }
+
+  .podium-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .podium-row:last-child { border: none; }
+
+  .overlay-btns { display: flex; gap: 12px; width: 100%; max-width: 340px; }
+  .ov-btn {
+    flex: 1;
+    border-radius: var(--radius);
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 16px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .ov-btn.ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .ov-btn.gold { background: linear-gradient(135deg, #d97706, var(--gold)); color: #1a0a00; }
+  .ov-btn:active { transform: scale(0.96); }
+
+  /* Confetti */
+  .confetti { position: fixed; pointer-events: none; z-index: 200; animation: cf-fall var(--dur) ease-in forwards; border-radius: 2px; }
+  @keyframes cf-fall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* Colors */
+  .c0 { background: rgba(56,189,248,0.15); border-color: rgba(56,189,248,0.25); color: #38bdf8; }
+  .c1 { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.25); color: #fbbf24; }
+  .c2 { background: rgba(74,222,128,0.12); border-color: rgba(74,222,128,0.25); color: #4ade80; }
+  .c3 { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.25); color: #f87171; }
+  .c4 { background: rgba(196,148,255,0.12); border-color: rgba(196,148,255,0.25); color: #c494ff; }
+  .c5 { background: rgba(251,146,60,0.12); border-color: rgba(251,146,60,0.25); color: #fb923c; }
+
+  .colors = ['#38bdf8','#fbbf24','#4ade80','#f87171','#c494ff','#fb923c'];
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SETUP ══════════════ -->
+<div class="screen active" id="setup">
+  <div class="setup-header">
+    <div class="page-title">TABLEAU<br><span>DE SCORES</span></div>
+    <div class="page-sub">Universel · Multi-jeux</div>
+  </div>
+  <div class="setup-body">
+
+    <!-- Game name -->
+    <div class="section">
+      <div class="section-label">Nom de la partie</div>
+      <input class="game-input" id="game-name-input" type="text" placeholder="Ex: Belote, UNO, Molkky…" maxlength="24" autocomplete="off">
+      <div class="preset-wrap">
+        <div class="preset-chip" onclick="setGameName('🃏 Belote')">🃏 Belote</div>
+        <div class="preset-chip" onclick="setGameName('🎮 Général')">🎮 Général</div>
+        <div class="preset-chip" onclick="setGameName('🍺 Beer Pong')">🍺 Beer Pong</div>
+      </div>
+    </div>
+
+    <!-- Players -->
+    <div class="section">
+      <div class="section-label">Joueurs</div>
+      <div class="players-box">
+        <div id="sp-saved" class="saved-mini" style="display:none"></div>
+        <div class="player-chips" id="sp-chips">
+          <div style="font-size:13px;color:var(--muted);font-weight:700">Ajoute des joueurs 👇</div>
+        </div>
+        <div class="add-row">
+          <input class="add-input" id="sp-input" type="text" placeholder="Prénom du joueur…" maxlength="14" autocomplete="off">
+          <button class="add-btn" onclick="spAdd()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="section">
+      <div class="section-label">Mode de score</div>
+      <div class="options-grid">
+        <div class="option-card active" id="opt-additive" onclick="setScoreMode('additive')">
+          <div class="option-icon">➕</div>
+          <div class="option-title">Additif</div>
+          <div class="option-desc">Les points s'accumulent à chaque manche</div>
+        </div>
+        <div class="option-card" id="opt-lives" onclick="setScoreMode('lives')">
+          <div class="option-icon">❤️</div>
+          <div class="option-title">Vies</div>
+          <div class="option-desc">Commence avec des points, descend à 0</div>
+        </div>
+        <div class="option-card" id="opt-lowest" onclick="setScoreMode('lowest')">
+          <div class="option-icon">🎯</div>
+          <div class="option-title">Moins = Mieux</div>
+          <div class="option-desc">Le score le plus bas gagne (Golf, Molkky…)</div>
+        </div>
+        <div class="option-card" id="opt-target" onclick="setScoreMode('target')">
+          <div class="option-icon">🏆</div>
+          <div class="option-title">Objectif</div>
+          <div class="option-desc">Premier à atteindre un score cible gagne</div>
+        </div>
+      </div>
+
+      <!-- Target score (shown for 'target' and 'lives' mode) -->
+      <div id="target-row" style="display:none;margin-top:12px">
+        <input class="game-input" id="target-input" type="number" placeholder="Score cible (ex: 100)" style="margin-bottom:0">
+      </div>
+    </div>
+
+    <button class="start-btn" id="start-btn" onclick="startGame()" disabled>COMMENCER →</button>
+  </div>
+</div>
+
+<!-- ══════════════ GAME ══════════════ -->
+<div class="screen" id="game">
+  <div class="game-header">
+    <div>
+      <div class="game-title" id="game-title">SCORES</div>
+      <div class="game-round-badge" id="game-round">MANCHE 1</div>
+    </div>
+    <div class="header-btns">
+      <button class="icon-btn" onclick="undoLastChange()" title="Annuler">↩</button>
+      <button class="icon-btn" onclick="showWinnerOverlay()" title="Classement">🏆</button>
+      <button class="icon-btn" onclick="confirmReset()" title="Nouvelle partie">🔄</button>
+    </div>
+  </div>
+
+  <div class="scoreboard" id="scoreboard"></div>
+
+  <!-- Quick add panel -->
+  <div class="quick-add-row" id="quick-add-row">
+    <div class="quick-label">AJOUT RAPIDE — <span id="selected-player-name" style="color:var(--accent)">sélectionne un joueur</span></div>
+    <div class="quick-btns" id="quick-btns">
+      <button class="quick-btn neg" onclick="applyQuick(-5)">-5</button>
+      <button class="quick-btn neg" onclick="applyQuick(-2)">-2</button>
+      <button class="quick-btn neg" onclick="applyQuick(-1)">-1</button>
+      <button class="quick-btn" onclick="applyQuick(1)">+1</button>
+      <button class="quick-btn" onclick="applyQuick(2)">+2</button>
+      <button class="quick-btn" onclick="applyQuick(5)">+5</button>
+      <button class="quick-btn" onclick="applyQuick(10)">+10</button>
+    </div>
+    <div class="custom-row">
+      <input class="custom-input" id="custom-score-input" type="number" placeholder="Valeur personnalisée…">
+      <button class="custom-apply-btn" onclick="applyCustom()">OK</button>
+    </div>
+  </div>
+
+  <div class="game-footer">
+    <button class="footer-btn secondary" onclick="showScreen('setup')">← Config</button>
+    <button class="footer-btn primary" onclick="nextRound()">Manche suivante →</button>
+    <button class="footer-btn danger" onclick="showWinnerOverlay()">🏆 Fin</button>
+  </div>
+</div>
+
+<!-- Winner Overlay -->
+<div class="winner-overlay" id="winner-overlay">
+  <div class="winner-trophy">🏆</div>
+  <div class="winner-sub-label">Vainqueur</div>
+  <div class="winner-name-big" id="winner-name">—</div>
+  <div class="winner-score-line" id="winner-score-line">—</div>
+  <div class="final-podium" id="final-podium"></div>
+  <div class="overlay-btns">
+    <button class="ov-btn ghost" onclick="closeWinner()">← Continuer</button>
+    <button class="ov-btn gold" onclick="confirmReset()">🔄 Nouvelle partie</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════
+// CONSTANTS
+// ════════════════════════════
+const PLAYER_COLORS = ['#38bdf8','#fbbf24','#4ade80','#f87171','#c494ff','#fb923c'];
+const RANK_MEDALS = ['🥇','🥈','🥉'];
+
+// ════════════════════════════
+// STATE
+// ════════════════════════════
+let spPlayers = [];
+let savedPlayers = JSON.parse(localStorage.getItem('dart_players') || '[]');
+let scoreMode = 'additive';
+let targetScore = null;
+let gameName = '';
+
+let players = [];
+let round = 1;
+let selectedPlayerIdx = 0;
+let history = []; // [{playerIdx, delta, roundBefore}]
+
+// ════════════════════════════
+// INIT
+// ════════════════════════════
+window.addEventListener('load', () => {
+  renderSpSaved();
+  document.getElementById('sp-input').addEventListener('keydown', e => { if (e.key === 'Enter') spAdd(); });
+  document.getElementById('custom-score-input').addEventListener('keydown', e => { if (e.key === 'Enter') applyCustom(); });
+});
+
+// ════════════════════════════
+// NAVIGATION
+// ════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ════════════════════════════
+// SETUP
+// ════════════════════════════
+function setGameName(name) {
+  document.getElementById('game-name-input').value = name;
+  gameName = name;
+}
+
+function setScoreMode(mode) {
+  scoreMode = mode;
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('opt-' + mode).classList.add('active');
+  const showTarget = mode === 'target' || mode === 'lives';
+  document.getElementById('target-row').style.display = showTarget ? 'block' : 'none';
+  if (mode === 'lives') document.getElementById('target-input').placeholder = 'Nombre de vies (ex: 10)';
+  else document.getElementById('target-input').placeholder = 'Score cible (ex: 100)';
+}
+
+// ── Saved players ──
+function renderSpSaved() {
+  const el = document.getElementById('sp-saved');
+  if (savedPlayers.length === 0) { el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  el.innerHTML = savedPlayers.map(name => {
+    const added = spPlayers.includes(name);
+    return `<div class="saved-pill ${added ? 'added' : ''}" onclick="spToggleSaved('${name}')">${added ? '✓ ' : ''}${name}</div>`;
+  }).join('');
+}
+
+function spToggleSaved(name) {
+  if (spPlayers.includes(name)) { spPlayers = spPlayers.filter(p => p !== name); }
+  else { if (spPlayers.length < 8) spPlayers.push(name); }
+  renderSpChips();
+  renderSpSaved();
+  updateStartBtn();
+}
+
+function spAdd() {
+  const input = document.getElementById('sp-input');
+  const name = input.value.trim();
+  if (!name || spPlayers.includes(name) || spPlayers.length >= 8) return;
+  spPlayers.push(name);
+  if (!savedPlayers.includes(name)) {
+    savedPlayers.push(name);
+    localStorage.setItem('dart_players', JSON.stringify(savedPlayers));
+    renderSpSaved();
+  }
+  input.value = '';
+  renderSpChips();
+  renderSpSaved();
+  updateStartBtn();
+  input.focus();
+}
+
+function renderSpChips() {
+  const wrap = document.getElementById('sp-chips');
+  if (spPlayers.length === 0) {
+    wrap.innerHTML = `<div style="font-size:13px;color:var(--muted);font-weight:700">Ajoute des joueurs 👇</div>`;
+    return;
+  }
+  wrap.innerHTML = spPlayers.map((name, i) => {
+    const color = PLAYER_COLORS[i % PLAYER_COLORS.length];
+    return `<div class="player-chip" style="background:${color}18;border:1px solid ${color}33">
+      <div class="chip-dot" style="background:${color}"></div>
+      <span style="color:${color}">${name}</span>
+      <span class="chip-x" onclick="spRemove('${name}')">✕</span>
+    </div>`;
+  }).join('');
+}
+
+function spRemove(name) {
+  spPlayers = spPlayers.filter(p => p !== name);
+  renderSpChips();
+  renderSpSaved();
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  document.getElementById('start-btn').disabled = spPlayers.length < 1;
+}
+
+// ════════════════════════════
+// START GAME
+// ════════════════════════════
+function startGame() {
+  gameName = document.getElementById('game-name-input').value.trim() || '🎮 Partie';
+  const tVal = parseInt(document.getElementById('target-input').value) || 0;
+  targetScore = (scoreMode === 'target' || scoreMode === 'lives') ? (tVal || 10) : null;
+
+  const startScore = scoreMode === 'lives' ? (targetScore || 10) : 0;
+
+  players = spPlayers.map((name, i) => ({
+    name,
+    score: startScore,
+    color: PLAYER_COLORS[i % PLAYER_COLORS.length],
+    rounds: 0,
+    best: null,
+    worst: null,
+  }));
+
+  round = 1;
+  selectedPlayerIdx = 0;
+  history = [];
+
+  showScreen('game');
+  renderGame();
+}
+
+// ════════════════════════════
+// GAME RENDER
+// ════════════════════════════
+function renderGame() {
+  document.getElementById('game-title').textContent = gameName || 'SCORES';
+  document.getElementById('game-round').textContent = `MANCHE ${round}`;
+
+  const sorted = getSorted();
+  const scoreboard = document.getElementById('scoreboard');
+
+  scoreboard.innerHTML = sorted.map((p, rank) => {
+    const origIdx = players.indexOf(p);
+    const isSelected = origIdx === selectedPlayerIdx;
+    const isLeader = rank === 0;
+    const medal = rank < 3 ? RANK_MEDALS[rank] : `${rank + 1}`;
+    const color = p.color;
+    const scoreColor = scoreMode === 'lowest'
+      ? (rank === 0 ? 'var(--green)' : 'var(--text)')
+      : (rank === 0 ? 'var(--gold)' : rank === sorted.length - 1 ? 'var(--red)' : 'var(--text)');
+
+    return `
+      <div class="score-row ${isLeader ? 'leader' : ''} ${isSelected ? 'selected-row' : ''}"
+           id="row-${origIdx}"
+           onclick="selectPlayer(${origIdx})"
+           style="${isSelected ? `box-shadow:0 0 0 2px ${color};background:${color}10` : ''}">
+        <div class="rank-badge">${medal}</div>
+        <div class="player-info">
+          <div class="player-name" style="color:${isSelected ? color : 'var(--text)'}">${p.name}</div>
+          <div class="player-stats">
+            ${p.rounds > 0 ? `Moy: ${(p.score / p.rounds).toFixed(1)} pts/m` : 'Aucun score encore'}
+          </div>
+        </div>
+        <div class="score-display">
+          <button class="score-minus-btn" onclick="event.stopPropagation();quickChange(${origIdx},-1)">−</button>
+          <div class="score-val" id="score-${origIdx}" style="color:${scoreColor}">${p.score}</div>
+          <button class="score-plus-btn" onclick="event.stopPropagation();quickChange(${origIdx},1)">+</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Update selected player label
+  const sp = players[selectedPlayerIdx];
+  document.getElementById('selected-player-name').textContent = sp ? sp.name : '—';
+  document.getElementById('selected-player-name').style.color = sp ? sp.color : 'var(--accent)';
+}
+
+function getSorted() {
+  return [...players].sort((a, b) => {
+    if (scoreMode === 'lowest') return a.score - b.score;
+    return b.score - a.score;
+  });
+}
+
+function selectPlayer(idx) {
+  selectedPlayerIdx = idx;
+  renderGame();
+  document.getElementById('custom-score-input').value = '';
+}
+
+// ════════════════════════════
+// SCORE CHANGES
+// ════════════════════════════
+function quickChange(idx, delta) {
+  const p = players[idx];
+  history.push({ idx, scoreBefore: p.score });
+  p.score += delta;
+  p.rounds++;
+  showDelta(idx, delta);
+  renderGame();
+  checkWin(idx);
+}
+
+function applyQuick(delta) {
+  if (selectedPlayerIdx < 0 || selectedPlayerIdx >= players.length) return;
+  quickChange(selectedPlayerIdx, delta);
+}
+
+function applyCustom() {
+  const val = parseInt(document.getElementById('custom-score-input').value);
+  if (isNaN(val)) return;
+  applyQuick(val);
+  document.getElementById('custom-score-input').value = '';
+}
+
+function showDelta(idx, delta) {
+  const row = document.getElementById(`row-${idx}`);
+  if (!row) return;
+  // Remove old delta pills
+  row.querySelectorAll('.delta-pill').forEach(p => p.remove());
+  const pill = document.createElement('div');
+  pill.className = `delta-pill ${delta >= 0 ? 'delta-up' : 'delta-down'}`;
+  pill.textContent = delta >= 0 ? `+${delta}` : `${delta}`;
+  row.appendChild(pill);
+  setTimeout(() => pill.remove(), 1500);
+
+  // Flash score
+  const scoreEl = document.getElementById(`score-${idx}`);
+  if (scoreEl) {
+    scoreEl.classList.remove('flash-up', 'flash-down');
+    void scoreEl.offsetWidth;
+    scoreEl.classList.add(delta >= 0 ? 'flash-up' : 'flash-down');
+    setTimeout(() => scoreEl.classList.remove('flash-up', 'flash-down'), 300);
+  }
+}
+
+// ════════════════════════════
+// UNDO
+// ════════════════════════════
+function undoLastChange() {
+  if (history.length === 0) return;
+  const { idx, scoreBefore } = history.pop();
+  players[idx].score = scoreBefore;
+  players[idx].rounds = Math.max(0, players[idx].rounds - 1);
+  renderGame();
+}
+
+// ════════════════════════════
+// NEXT ROUND
+// ════════════════════════════
+function nextRound() {
+  round++;
+  document.getElementById('game-round').textContent = `MANCHE ${round}`;
+  renderGame();
+}
+
+// ════════════════════════════
+// WIN CHECK
+// ════════════════════════════
+function checkWin(idx) {
+  const p = players[idx];
+  if (scoreMode === 'target' && p.score >= targetScore) {
+    setTimeout(() => showWinnerOverlay(), 300);
+  } else if (scoreMode === 'lives' && p.score <= 0) {
+    p.score = 0;
+    const alive = players.filter(pl => pl.score > 0);
+    if (alive.length === 1) setTimeout(() => showWinnerOverlay(), 300);
+  }
+}
+
+// ════════════════════════════
+// WINNER OVERLAY
+// ════════════════════════════
+function showWinnerOverlay() {
+  const sorted = getSorted();
+  const winner = sorted[0];
+
+  document.getElementById('winner-name').textContent = winner.name.toUpperCase();
+  document.getElementById('winner-name').style.color = winner.color;
+  document.getElementById('winner-name').style.textShadow = `0 0 40px ${winner.color}88`;
+  document.getElementById('winner-score-line').textContent = `${winner.score} point${winner.score > 1 ? 's' : ''}`;
+
+  document.getElementById('final-podium').innerHTML = sorted.map((p, i) => `
+    <div class="podium-row" style="${i === 0 ? `color:${p.color}` : ''}">
+      <span>${i < 3 ? RANK_MEDALS[i] : `${i+1}.`} ${p.name}</span>
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:22px">${p.score}</span>
+    </div>`).join('');
+
+  document.getElementById('winner-overlay').classList.add('show');
+  spawnConfetti(winner.color);
+}
+
+function closeWinner() {
+  document.getElementById('winner-overlay').classList.remove('show');
+}
+
+function confirmReset() {
+  closeWinner();
+  showScreen('setup');
+}
+
+// ════════════════════════════
+// CONFETTI
+// ════════════════════════════
+function spawnConfetti(color) {
+  const colors = [color, '#fbbf24', '#ffffff', '#38bdf8'];
+  for (let i = 0; i < 45; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    const size = 7 + Math.random() * 9;
+    c.style.cssText = `
+      left:${5 + Math.random() * 90}%;top:0;
+      width:${size}px;height:${Math.random() > 0.5 ? size * 2.5 : size}px;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      --dur:${0.9 + Math.random() * 1.4}s;
+      --rot:${200 + Math.random() * 500}deg;
+      animation-delay:${Math.random() * 0.5}s;
+    `;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🎲 Dés</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0b0f;
+    --surface: #13131a;
+    --surface2: #1a1a24;
+    --border: #252535;
+    --accent: #4fc3f7;
+    --accent2: #0288d1;
+    --green: #69f0ae;
+    --text: #e8eaf6;
+    --muted: #5c6070;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  body {
+    font-family: 'Space Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow: hidden;
+  }
+
+  .screen { display: none; flex-direction: column; height: 100vh; height: -webkit-fill-available; }
+  .screen.active { display: flex; }
+
+  /* ── MAIN ── */
+  #main {
+    background:
+      radial-gradient(ellipse at 30% 20%, #0a1020 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, #100a20 0%, transparent 50%),
+      var(--bg);
+  }
+
+  .header {
+    padding: 52px 24px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .page-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 5px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .total-badge {
+    text-align: right;
+  }
+
+  .total-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .total-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    line-height: 1;
+    filter: drop-shadow(0 0 12px rgba(79,195,247,0.5));
+    transition: all 0.3s;
+  }
+
+  /* Dice type selector */
+  .dice-types {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .dice-types::-webkit-scrollbar { display: none; }
+
+  .dtype-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    flex-shrink: 0;
+    min-width: 58px;
+  }
+
+  .dtype-btn.active {
+    background: rgba(79,195,247,0.12);
+    border-color: var(--accent);
+  }
+
+  .dtype-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  .dtype-btn.active .dtype-label { color: var(--accent); }
+  .dtype-name { font-size: 9px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+  .dtype-btn:active { transform: scale(0.94); }
+
+  /* Dice count row */
+  .count-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    flex-shrink: 0;
+    background: var(--surface);
+    margin: 10px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .count-label { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
+
+  .stepper { display: flex; align-items: center; gap: 16px; }
+
+  .step-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .step-btn:active { transform: scale(0.9); border-color: var(--accent); }
+
+  .step-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+    min-width: 28px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  /* Dice display area */
+  .dice-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dice-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+    max-width: 360px;
+  }
+
+  /* THE DIE */
+  .die {
+    border-radius: 16px;
+    background: linear-gradient(145deg, #1e1e2e, #12121a);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      4px 4px 12px rgba(0,0,0,0.6),
+      -2px -2px 6px rgba(255,255,255,0.03),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    transition: all 0.2s;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .die:active { transform: scale(0.93); }
+
+  /* Die sizes based on count */
+  .die.size-1 { width: 120px; height: 120px; border-radius: 22px; }
+  .die.size-2 { width: 110px; height: 110px; border-radius: 20px; }
+  .die.size-3, .die.size-4 { width: 90px; height: 90px; border-radius: 18px; }
+  .die.size-5, .die.size-6 { width: 76px; height: 76px; border-radius: 15px; }
+  .die.size-7, .die.size-8 { width: 66px; height: 66px; border-radius: 13px; }
+  .die.size-9, .die.size-10 { width: 58px; height: 58px; border-radius: 11px; }
+
+  .die.rolling {
+    animation: die-roll 0.5s ease-in-out;
+    border-color: var(--accent);
+    box-shadow:
+      4px 4px 12px rgba(0,0,0,0.6),
+      0 0 20px rgba(79,195,247,0.3);
+  }
+
+  @keyframes die-roll {
+    0% { transform: rotate(0deg) scale(1); }
+    20% { transform: rotate(-15deg) scale(1.1); }
+    40% { transform: rotate(20deg) scale(0.95); }
+    60% { transform: rotate(-10deg) scale(1.08); }
+    80% { transform: rotate(8deg) scale(0.97); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  /* D6 dots */
+  .dot-grid {
+    display: grid;
+    width: 70%;
+    height: 70%;
+    gap: 4px;
+  }
+
+  .dot-grid.val-1 { grid-template: 1fr / 1fr; }
+  .dot-grid.val-2 { grid-template: 1fr 1fr / 1fr; }
+  .dot-grid.val-3 { grid-template: 1fr 1fr 1fr / 1fr; }
+  .dot-grid.val-4 { grid-template: 1fr 1fr / 1fr 1fr; }
+  .dot-grid.val-5 { grid-template: 1fr 1fr 1fr / 1fr 1fr; }
+  .dot-grid.val-6 { grid-template: 1fr 1fr 1fr / 1fr 1fr; }
+
+  .dot {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px rgba(79,195,247,0.8);
+  }
+
+  /* For val-1, center the dot */
+  .dot-grid.val-1 { place-items: center; }
+  .dot-grid.val-1 .dot { width: 35%; }
+
+  /* For val-3, odd layout */
+  .dot-grid.val-3 { grid-template: 1fr 1fr 1fr / 1fr 1fr; }
+  .dot-grid.val-3 .dot:nth-child(1) { grid-column: 2; }
+  .dot-grid.val-3 .dot:nth-child(2) { grid-column: 1 / span 2; justify-self: center; }
+  .dot-grid.val-3 .dot:nth-child(3) { grid-column: 1; }
+
+  /* val-5 center dot */
+  .dot-grid.val-5 .dot:nth-child(5) { grid-column: 1 / span 2; justify-self: center; }
+
+  /* Numeric value for non-d6 */
+  .die-value {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: 1px;
+    text-shadow: 0 0 12px rgba(79,195,247,0.6);
+  }
+
+  .die.size-1 .die-value { font-size: 52px; }
+  .die.size-2 .die-value { font-size: 46px; }
+  .die.size-3 .die-value, .die.size-4 .die-value { font-size: 36px; }
+  .die.size-5 .die-value, .die.size-6 .die-value { font-size: 30px; }
+  .die.size-7 .die-value, .die.size-8 .die-value { font-size: 26px; }
+  .die.size-9 .die-value, .die.size-10 .die-value { font-size: 22px; }
+
+  /* Die label (type) */
+  .die-type-label {
+    position: absolute;
+    bottom: 5px;
+    right: 7px;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Empty state */
+  .empty-dice {
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 64px; margin-bottom: 12px; opacity: 0.3; }
+  .empty-text { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.5; }
+
+  /* History */
+  .history-bar {
+    padding: 8px 20px 12px;
+    flex-shrink: 0;
+  }
+
+  .history-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .history-entries {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .history-entries::-webkit-scrollbar { display: none; }
+
+  .history-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    animation: entry-in 0.2s ease-out;
+  }
+
+  @keyframes entry-in {
+    from { transform: translateX(-10px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .entry-total {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .entry-detail { font-size: 9px; color: var(--muted); letter-spacing: 1px; }
+
+  /* Roll button */
+  .roll-btn-wrap {
+    padding: 0 20px 36px;
+    flex-shrink: 0;
+  }
+
+  .roll-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: var(--radius);
+    color: #050a10;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 8px 30px rgba(79,195,247,0.3);
+  }
+
+  .roll-btn:active { transform: scale(0.97); }
+  .roll-btn.rolling-anim { animation: btn-flash 0.5s ease-out; }
+
+  @keyframes btn-flash {
+    0%, 100% { box-shadow: 0 8px 30px rgba(79,195,247,0.3); }
+    50% { box-shadow: 0 8px 50px rgba(79,195,247,0.8); }
+  }
+
+  /* Modifier row */
+  .modifier-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px 10px;
+    flex-shrink: 0;
+  }
+
+  .mod-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; flex-shrink: 0; }
+
+  .mod-btns { display: flex; gap: 6px; }
+
+  .mod-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mod-btn.active { background: rgba(105,240,174,0.12); border-color: var(--green); color: var(--green); }
+  .mod-btn:active { transform: scale(0.94); }
+
+  .mod-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--green);
+    min-width: 30px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  /* Shake to roll hint */
+  .shake-hint {
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    padding-bottom: 8px;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="screen active" id="main">
+  <div class="header">
+    <div>
+      <div class="page-title">🎲 DÉS</div>
+      <div class="page-sub">Tap · Lance · Total</div>
+    </div>
+    <div class="total-badge">
+      <div class="total-label">Total</div>
+      <div class="total-val" id="total-val">—</div>
+    </div>
+  </div>
+
+  <!-- Dice type -->
+  <div class="dice-types" id="dice-types">
+    <div class="dtype-btn active" onclick="setDiceType(6)">
+      <div class="dtype-label">D6</div>
+      <div class="dtype-name">Classique</div>
+    </div>
+    <div class="dtype-btn" onclick="setDiceType(4)">
+      <div class="dtype-label">D4</div>
+      <div class="dtype-name">Tétraèdre</div>
+    </div>
+    <div class="dtype-btn" onclick="setDiceType(8)">
+      <div class="dtype-label">D8</div>
+      <div class="dtype-name">Octaèdre</div>
+    </div>
+    <div class="dtype-btn" onclick="setDiceType(10)">
+      <div class="dtype-label">D10</div>
+      <div class="dtype-name">Décaèdre</div>
+    </div>
+    <div class="dtype-btn" onclick="setDiceType(12)">
+      <div class="dtype-label">D12</div>
+      <div class="dtype-name">Dodécaèdre</div>
+    </div>
+    <div class="dtype-btn" onclick="setDiceType(20)">
+      <div class="dtype-label">D20</div>
+      <div class="dtype-name">JDR</div>
+    </div>
+    <div class="dtype-btn" onclick="setDiceType(100)">
+      <div class="dtype-label">D100</div>
+      <div class="dtype-name">Percentile</div>
+    </div>
+  </div>
+
+  <!-- Count -->
+  <div class="count-row">
+    <div class="count-label">NOMBRE DE DÉS</div>
+    <div class="stepper">
+      <button class="step-btn" onclick="changeCount(-1)">−</button>
+      <div class="step-val" id="count-val">1</div>
+      <button class="step-btn" onclick="changeCount(1)">+</button>
+    </div>
+  </div>
+
+  <!-- Dice area -->
+  <div class="dice-area" id="dice-area">
+    <div class="empty-dice">
+      <div class="empty-icon">🎲</div>
+      <div class="empty-text">Lance les dés !</div>
+    </div>
+  </div>
+
+  <!-- Modifier -->
+  <div class="modifier-row">
+    <div class="mod-label">MODIF</div>
+    <div class="mod-btns">
+      <button class="mod-btn" onclick="addModifier(-5)">-5</button>
+      <button class="mod-btn" onclick="addModifier(-1)">-1</button>
+      <button class="mod-btn" onclick="addModifier(0)" id="mod-reset">Reset</button>
+      <button class="mod-btn" onclick="addModifier(1)">+1</button>
+      <button class="mod-btn" onclick="addModifier(5)">+5</button>
+    </div>
+    <div class="mod-val" id="mod-val">+0</div>
+  </div>
+
+  <!-- History -->
+  <div class="history-bar">
+    <div class="history-label">Historique</div>
+    <div class="history-entries" id="history-entries">
+      <div style="font-size:11px;color:var(--muted);padding:4px 0;letter-spacing:1px">Aucun lancer…</div>
+    </div>
+  </div>
+
+  <div class="shake-hint">SECOUE OU TAPE POUR LANCER</div>
+
+  <!-- Roll button -->
+  <div class="roll-btn-wrap">
+    <button class="roll-btn" id="roll-btn" onclick="rollAll()">🎲 LANCER</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════
+// STATE
+// ════════════════════════════════
+let diceType = 6;
+let diceCount = 1;
+let modifier = 0;
+let currentValues = [];
+let rollHistory = [];
+
+// ════════════════════════════════
+// DICE TYPE
+// ════════════════════════════════
+function setDiceType(n) {
+  diceType = n;
+  document.querySelectorAll('.dtype-btn').forEach((btn, i) => {
+    const types = [6,4,8,10,12,20,100];
+    btn.classList.toggle('active', types[i] === n);
+  });
+  currentValues = [];
+  renderDice();
+  updateTotal();
+}
+
+// ════════════════════════════════
+// COUNT
+// ════════════════════════════════
+function changeCount(delta) {
+  diceCount = Math.min(Math.max(1, diceCount + delta), 10);
+  document.getElementById('count-val').textContent = diceCount;
+  currentValues = [];
+  renderDice();
+  updateTotal();
+}
+
+// ════════════════════════════════
+// MODIFIER
+// ════════════════════════════════
+function addModifier(delta) {
+  if (delta === 0) { modifier = 0; }
+  else { modifier = Math.min(Math.max(-20, modifier + delta), 20); }
+  const el = document.getElementById('mod-val');
+  el.textContent = modifier >= 0 ? `+${modifier}` : `${modifier}`;
+  el.style.color = modifier > 0 ? 'var(--green)' : modifier < 0 ? '#ff6b6b' : 'var(--muted)';
+  updateTotal();
+}
+
+// ════════════════════════════════
+// ROLL
+// ════════════════════════════════
+function rollAll() {
+  currentValues = Array.from({ length: diceCount }, () => Math.floor(Math.random() * diceType) + 1);
+  renderDice(true);
+  updateTotal();
+  addHistory();
+
+  // Button flash
+  const btn = document.getElementById('roll-btn');
+  btn.classList.add('rolling-anim');
+  setTimeout(() => btn.classList.remove('rolling-anim'), 500);
+
+  // Haptic if available
+  if (navigator.vibrate) navigator.vibrate([30, 20, 30]);
+}
+
+function rollSingle(idx) {
+  currentValues[idx] = Math.floor(Math.random() * diceType) + 1;
+  renderDice(false, idx);
+  updateTotal();
+}
+
+// ════════════════════════════════
+// RENDER DICE
+// ════════════════════════════════
+function renderDice(animate = false, singleIdx = -1) {
+  const area = document.getElementById('dice-area');
+
+  if (currentValues.length === 0) {
+    area.innerHTML = `<div class="empty-dice">
+      <div class="empty-icon">🎲</div>
+      <div class="empty-text">Lance les dés !</div>
+    </div>`;
+    return;
+  }
+
+  const sizeClass = `size-${Math.min(diceCount, 10)}`;
+
+  if (singleIdx >= 0) {
+    // Just update one die
+    const dieEl = area.querySelector(`[data-idx="${singleIdx}"]`);
+    if (dieEl) {
+      dieEl.innerHTML = dieContent(currentValues[singleIdx], sizeClass);
+      dieEl.classList.add('rolling');
+      setTimeout(() => dieEl.classList.remove('rolling'), 500);
+    }
+    return;
+  }
+
+  area.innerHTML = `<div class="dice-grid" id="dice-grid"></div>`;
+  const grid = document.getElementById('dice-grid');
+
+  currentValues.forEach((val, i) => {
+    const die = document.createElement('div');
+    die.className = `die ${sizeClass}`;
+    die.dataset.idx = i;
+    die.innerHTML = dieContent(val, sizeClass);
+    die.onclick = () => rollSingle(i);
+
+    if (animate) {
+      die.classList.add('rolling');
+      die.style.animationDelay = (i * 0.06) + 's';
+      setTimeout(() => die.classList.remove('rolling'), 500 + i * 60);
+    }
+
+    grid.appendChild(die);
+  });
+}
+
+function dieContent(val, sizeClass) {
+  if (diceType === 6) {
+    return d6Dots(val) + `<div class="die-type-label">D6</div>`;
+  }
+
+  // Special highlights
+  const isMax = val === diceType;
+  const isMin = val === 1;
+  const color = isMax ? 'var(--green)' : isMin ? '#ff6b6b' : 'var(--accent)';
+  const glow = isMax ? 'rgba(105,240,174,0.7)' : isMin ? 'rgba(255,107,107,0.7)' : 'rgba(79,195,247,0.6)';
+
+  return `<div class="die-value" style="color:${color};text-shadow:0 0 12px ${glow}">${val}</div>
+          <div class="die-type-label">D${diceType}</div>`;
+}
+
+function d6Dots(val) {
+  const configs = {
+    1: [5],
+    2: [1, 9],
+    3: [1, 5, 9],
+    4: [1, 3, 7, 9],
+    5: [1, 3, 5, 7, 9],
+    6: [1, 3, 4, 6, 7, 9],
+  };
+
+  // 3x3 grid approach
+  const positions = configs[val] || [];
+  let dots = '';
+  for (let i = 1; i <= 9; i++) {
+    dots += `<div style="display:flex;align-items:center;justify-content:center;">
+      ${positions.includes(i) ? '<div class="dot"></div>' : ''}
+    </div>`;
+  }
+
+  return `<div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:65%;height:65%;gap:3px">
+    ${dots}
+  </div><div class="die-type-label">D6</div>`;
+}
+
+// ════════════════════════════════
+// TOTAL
+// ════════════════════════════════
+function updateTotal() {
+  const el = document.getElementById('total-val');
+  if (currentValues.length === 0) {
+    el.textContent = '—';
+    el.style.color = 'var(--accent)';
+    el.style.filter = 'none';
+    return;
+  }
+  const sum = currentValues.reduce((a, b) => a + b, 0) + modifier;
+  el.textContent = sum;
+
+  // Color based on result
+  const max = diceType * diceCount + modifier;
+  const min = diceCount + modifier;
+  const pct = (sum - min) / (max - min);
+  if (pct >= 0.85) {
+    el.style.color = 'var(--green)';
+    el.style.filter = 'drop-shadow(0 0 12px rgba(105,240,174,0.6))';
+  } else if (pct <= 0.15) {
+    el.style.color = '#ff6b6b';
+    el.style.filter = 'drop-shadow(0 0 12px rgba(255,107,107,0.5))';
+  } else {
+    el.style.color = 'var(--accent)';
+    el.style.filter = 'drop-shadow(0 0 12px rgba(79,195,247,0.5))';
+  }
+
+  // Animate total
+  el.style.transform = 'scale(1.2)';
+  setTimeout(() => el.style.transform = 'scale(1)', 200);
+}
+
+// ════════════════════════════════
+// HISTORY
+// ════════════════════════════════
+function addHistory() {
+  const sum = currentValues.reduce((a, b) => a + b, 0) + modifier;
+  const detail = currentValues.join('+') + (modifier !== 0 ? (modifier > 0 ? `+${modifier}` : `${modifier}`) : '');
+
+  rollHistory.unshift({ sum, detail, type: `${diceCount}D${diceType}` });
+  if (rollHistory.length > 15) rollHistory.pop();
+
+  const container = document.getElementById('history-entries');
+  container.innerHTML = rollHistory.map(h => `
+    <div class="history-entry">
+      <div class="entry-total">${h.sum}</div>
+      <div class="entry-detail">${h.type}</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════
+// SHAKE TO ROLL
+// ════════════════════════════════
+let lastShake = 0;
+let lastAccel = { x: 0, y: 0, z: 0 };
+
+window.addEventListener('devicemotion', e => {
+  const acc = e.accelerationIncludingGravity;
+  if (!acc) return;
+
+  const dx = Math.abs(acc.x - lastAccel.x);
+  const dy = Math.abs(acc.y - lastAccel.y);
+  const dz = Math.abs(acc.z - lastAccel.z);
+  lastAccel = { x: acc.x, y: acc.y, z: acc.z };
+
+  const now = Date.now();
+  if ((dx + dy + dz) > 30 && now - lastShake > 800) {
+    lastShake = now;
+    rollAll();
+  }
+});
+
+// Request motion permission on iOS 13+
+window.addEventListener('load', () => {
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    document.getElementById('roll-btn').addEventListener('click', async () => {
+      try {
+        await DeviceMotionEvent.requestPermission();
+      } catch(e) {}
+    }, { once: true });
+  }
+});
+</script>
+</body>
+</html>

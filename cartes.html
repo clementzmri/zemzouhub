@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🃏 Cartes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@700;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0a06;
+    --felt: #0a2a18;
+    --felt2: #0d3320;
+    --surface: #1a1209;
+    --surface2: #261a0e;
+    --border: #3a2a18;
+    --gold: #c9a84c;
+    --gold2: #e8c870;
+    --red: #cc2222;
+    --text: #f0e6d0;
+    --muted: #7a6a50;
+    --radius: 12px;
+    --card-w: 120px;
+    --card-h: 180px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow: hidden;
+  }
+
+  .screen { display: none; flex-direction: column; height: 100vh; height: -webkit-fill-available; position: relative; }
+  .screen.active { display: flex; }
+
+  /* ══════════════ MAIN SCREEN ══════════════ */
+  #main {
+    background:
+      radial-gradient(ellipse at 50% 30%, var(--felt2) 0%, var(--felt) 40%, #071a10 80%, var(--bg) 100%);
+  }
+
+  /* Felt texture overlay */
+  #main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 8px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 8px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  .main-header {
+    padding: 52px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .header-left {}
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 44px;
+    letter-spacing: 4px;
+    color: var(--gold2);
+    filter: drop-shadow(0 0 12px rgba(201,168,76,0.4));
+    line-height: 1;
+  }
+  .page-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* Deck counter */
+  .deck-info {
+    text-align: right;
+  }
+  .deck-count {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .deck-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Drawn cards area */
+  .drawn-area {
+    flex: 1;
+    position: relative;
+    z-index: 5;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Deck zone */
+  .deck-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 0 8px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Card stack visual */
+  .deck-stack {
+    position: relative;
+    width: var(--card-w);
+    height: var(--card-h);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .deck-stack:active { transform: scale(0.96); }
+  .deck-stack.empty { opacity: 0.3; cursor: default; }
+
+  .stack-layer {
+    position: absolute;
+    width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1a1005, #0d0804);
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+
+  .stack-layer:nth-child(1) { top: 6px; left: -4px; transform: rotate(-3deg); opacity: 0.5; }
+  .stack-layer:nth-child(2) { top: 3px; left: -2px; transform: rotate(-1.5deg); opacity: 0.7; }
+  .stack-layer:nth-child(3) {
+    top: 0; left: 0;
+    background: linear-gradient(135deg, #221805, #150f03);
+    opacity: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stack-back-pattern {
+    width: 90%;
+    height: 90%;
+    border-radius: 6px;
+    border: 1.5px solid rgba(201,168,76,0.4);
+    background:
+      repeating-linear-gradient(45deg, rgba(201,168,76,0.08) 0px, rgba(201,168,76,0.08) 1px, transparent 1px, transparent 6px),
+      repeating-linear-gradient(-45deg, rgba(201,168,76,0.08) 0px, rgba(201,168,76,0.08) 1px, transparent 1px, transparent 6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .back-symbol {
+    font-size: 36px;
+    opacity: 0.7;
+    filter: drop-shadow(0 0 8px rgba(201,168,76,0.5));
+  }
+
+  .draw-hint {
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Last drawn card (big display) */
+  .last-card-zone {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 5;
+    padding: 16px;
+  }
+
+  .last-card-wrap {
+    position: relative;
+  }
+
+  /* Playing card */
+  .playing-card {
+    width: calc(var(--card-w) * 1.6);
+    height: calc(var(--card-h) * 1.6);
+    border-radius: 14px;
+    background: #faf6ee;
+    border: 1.5px solid rgba(0,0,0,0.15);
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.7),
+      0 0 0 1px rgba(255,255,255,0.1),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    position: relative;
+    animation: card-reveal 0.4s cubic-bezier(0.34,1.3,0.64,1);
+    transform-origin: bottom center;
+  }
+
+  @keyframes card-reveal {
+    from { transform: translateY(30px) rotate(-5deg) scale(0.85); opacity: 0; }
+    to { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  }
+
+  .playing-card.red { color: var(--red); }
+  .playing-card.black { color: #111; }
+
+  .card-corner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    gap: 1px;
+  }
+
+  .card-corner.bottom {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    transform: rotate(180deg);
+  }
+
+  .corner-rank {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .corner-suit {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .card-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .center-suit {
+    font-size: 72px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  }
+
+  /* Face cards */
+  .face-display {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .face-emoji { font-size: 52px; }
+  .face-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  /* Empty state */
+  .empty-card {
+    width: calc(var(--card-w) * 1.6);
+    height: calc(var(--card-h) * 1.6);
+    border-radius: 14px;
+    border: 2px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+  .empty-card-icon { font-size: 40px; opacity: 0.4; }
+  .empty-card-text { font-size: 13px; letter-spacing: 1px; font-weight: 700; opacity: 0.5; }
+
+  /* History strip */
+  .history-strip {
+    padding: 8px 16px 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .history-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .history-cards {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .history-cards::-webkit-scrollbar { display: none; }
+
+  .mini-card {
+    width: 38px;
+    height: 54px;
+    border-radius: 5px;
+    background: #faf6ee;
+    border: 1px solid rgba(0,0,0,0.15);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    animation: mini-in 0.2s ease-out;
+  }
+
+  @keyframes mini-in {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .mini-card.red { color: var(--red); }
+  .mini-card.black { color: #111; }
+  .mini-rank { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 900; line-height: 1; }
+  .mini-suit { font-size: 12px; line-height: 1; }
+
+  /* Bottom controls */
+  .bottom-controls {
+    padding: 0 16px 36px;
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .ctrl-btn {
+    flex: 1;
+    border-radius: 12px;
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 14px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+
+  .ctrl-btn.primary {
+    background: linear-gradient(135deg, #8a6a20, var(--gold));
+    border: none;
+    color: #1a1000;
+    box-shadow: 0 4px 16px rgba(201,168,76,0.3);
+  }
+
+  .ctrl-btn.secondary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .ctrl-btn.danger {
+    background: rgba(204,34,34,0.12);
+    border: 1px solid rgba(204,34,34,0.25);
+    color: #e04444;
+  }
+
+  .ctrl-btn:active { transform: scale(0.96); }
+
+  /* Mode buttons */
+  .mode-row {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .mode-pill {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .mode-pill.active {
+    background: rgba(201,168,76,0.15);
+    border-color: rgba(201,168,76,0.4);
+    color: var(--gold2);
+  }
+  .mode-pill:active { transform: scale(0.96); }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    margin: 0 16px 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Suit filter */
+  .suit-filter {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .suit-btn {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-size: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    opacity: 0.5;
+  }
+  .suit-btn.active { opacity: 1; border-color: var(--gold); box-shadow: 0 0 8px rgba(201,168,76,0.2); }
+  .suit-btn:active { transform: scale(0.94); }
+
+  /* Deck empty overlay */
+  .deck-empty-msg {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 50;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    backdrop-filter: blur(4px);
+  }
+  .deck-empty-msg.show { display: flex; }
+
+  .empty-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 4px;
+    color: var(--gold2);
+    text-align: center;
+  }
+  .empty-sub { font-size: 14px; color: var(--muted); text-align: center; letter-spacing: 1px; }
+
+  .empty-actions { display: flex; gap: 12px; margin-top: 8px; }
+  .empty-btn {
+    border-radius: 100px;
+    font-family: 'Lato', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 24px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .empty-btn.gold { background: linear-gradient(135deg, #8a6a20, var(--gold)); color: #1a1000; }
+  .empty-btn.ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .empty-btn:active { transform: scale(0.96); }
+
+  /* Joker special */
+  .playing-card.joker {
+    background: linear-gradient(135deg, #fff8ee, #ffeedd);
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ MAIN SCREEN ══════════════ -->
+<div class="screen active" id="main">
+
+  <div class="main-header">
+    <div class="header-left">
+      <div class="page-title">🃏 CARTES</div>
+      <div class="page-sub">Pioche · 52 cartes</div>
+    </div>
+    <div class="deck-info">
+      <div class="deck-count" id="deck-count">52</div>
+      <div class="deck-label">restantes</div>
+    </div>
+  </div>
+
+  <!-- Mode selector -->
+  <div class="mode-row">
+    <div class="mode-pill active" id="mode-single" onclick="setMode('single')">1 carte</div>
+    <div class="mode-pill" id="mode-multi3" onclick="setMode('multi3')">3 cartes</div>
+    <div class="mode-pill" id="mode-multi5" onclick="setMode('multi5')">5 cartes</div>
+    <div class="mode-pill" id="mode-joker" onclick="toggleJoker()">🃏 Jokers</div>
+  </div>
+
+  <!-- Suit filter -->
+  <div class="suit-filter">
+    <div class="suit-btn active" id="suit-♠" onclick="toggleSuit('♠')">♠</div>
+    <div class="suit-btn red active" id="suit-♥" onclick="toggleSuit('♥')" style="color:#cc2222">♥</div>
+    <div class="suit-btn red active" id="suit-♦" onclick="toggleSuit('♦')" style="color:#cc2222">♦</div>
+    <div class="suit-btn active" id="suit-♣" onclick="toggleSuit('♣')">♣</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:100%"></div>
+  </div>
+
+  <div class="drawn-area">
+    <!-- Deck stack -->
+    <div class="deck-zone">
+      <div class="deck-stack" id="deck-stack" onclick="drawCard()">
+        <div class="stack-layer"></div>
+        <div class="stack-layer"></div>
+        <div class="stack-layer">
+          <div class="stack-back-pattern">
+            <div class="back-symbol">♦</div>
+          </div>
+        </div>
+      </div>
+      <div class="draw-hint">TAPER POUR PIOCHER</div>
+    </div>
+
+    <!-- Last drawn card -->
+    <div class="last-card-zone" id="last-card-zone">
+      <div class="empty-card">
+        <div class="empty-card-icon">🂠</div>
+        <div class="empty-card-text">Aucune carte</div>
+      </div>
+    </div>
+
+    <!-- History strip -->
+    <div class="history-strip">
+      <div class="history-label">Cartes tirées</div>
+      <div class="history-cards" id="history-cards">
+        <div style="font-size:12px;color:var(--muted);padding:4px 0">Aucune carte tirée…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom controls -->
+  <div class="bottom-controls">
+    <button class="ctrl-btn secondary" onclick="undoDraw()">↩ Annuler</button>
+    <button class="ctrl-btn primary" onclick="drawCard()">Piocher →</button>
+    <button class="ctrl-btn danger" onclick="resetDeck()">🔄 Mélanger</button>
+  </div>
+
+  <!-- Deck empty overlay -->
+  <div class="deck-empty-msg" id="deck-empty-msg">
+    <div style="font-size:64px">🎴</div>
+    <div class="empty-title">PIOCHE VIDE !</div>
+    <div class="empty-sub">Toutes les cartes ont été tirées</div>
+    <div class="empty-actions">
+      <button class="empty-btn gold" onclick="resetDeck()">🔄 Nouveau jeu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════
+// DECK SETUP
+// ════════════════════════════════
+const SUITS = ['♠','♥','♦','♣'];
+const SUIT_NAMES = { '♠':'Pique','♥':'Cœur','♦':'Carreau','♣':'Trèfle' };
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const RANK_NAMES = { 'A':'As','J':'Valet','Q':'Dame','K':'Roi' };
+const FACE_EMOJIS = {
+  'J♠':'🗡️','J♥':'🌹','J♦':'🪬','J♣':'🍀',
+  'Q♠':'👸','Q♥':'💝','Q♦':'💎','Q♣':'🌿',
+  'K♠':'⚔️','K♥':'❤️','K♦':'💰','K♣':'🌳',
+  'A♠':'🖤','A♥':'❤️‍🔥','A♦':'💠','A♣':'☘️',
+};
+
+let drawMode = 'single'; // 'single' | 'multi3' | 'multi5'
+let jokerEnabled = false;
+let activeSuits = new Set(['♠','♥','♦','♣']);
+let deck = [];
+let drawnHistory = [];
+let undoStack = [];
+
+function buildDeck() {
+  deck = [];
+  SUITS.forEach(suit => {
+    if (!activeSuits.has(suit)) return;
+    RANKS.forEach(rank => {
+      deck.push({ rank, suit, id: rank + suit });
+    });
+  });
+  if (jokerEnabled) {
+    deck.push({ rank: 'JOKER', suit: '🃏', id: 'JOKER1', isJoker: true });
+    deck.push({ rank: 'JOKER', suit: '🃏', id: 'JOKER2', isJoker: true });
+  }
+  shuffle(deck);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function isRed(suit) { return suit === '♥' || suit === '♦'; }
+
+// ════════════════════════════════
+// INIT
+// ════════════════════════════════
+window.addEventListener('load', () => {
+  buildDeck();
+  updateUI();
+});
+
+// ════════════════════════════════
+// MODES
+// ════════════════════════════════
+function setMode(mode) {
+  drawMode = mode;
+  document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
+  const modeIds = { single: 'mode-single', multi3: 'mode-multi3', multi5: 'mode-multi5' };
+  if (modeIds[mode]) document.getElementById(modeIds[mode]).classList.add('active');
+}
+
+function toggleJoker() {
+  jokerEnabled = !jokerEnabled;
+  const btn = document.getElementById('mode-joker');
+  btn.classList.toggle('active', jokerEnabled);
+  resetDeck();
+}
+
+function toggleSuit(suit) {
+  if (activeSuits.has(suit)) {
+    if (activeSuits.size <= 1) return; // keep at least 1
+    activeSuits.delete(suit);
+  } else {
+    activeSuits.add(suit);
+  }
+  document.getElementById('suit-' + suit).classList.toggle('active', activeSuits.has(suit));
+  resetDeck();
+}
+
+// ════════════════════════════════
+// DRAW
+// ════════════════════════════════
+function drawCard() {
+  if (deck.length === 0) {
+    document.getElementById('deck-empty-msg').classList.add('show');
+    return;
+  }
+
+  const count = drawMode === 'multi5' ? 5 : drawMode === 'multi3' ? 3 : 1;
+  const cards = [];
+
+  for (let i = 0; i < count && deck.length > 0; i++) {
+    const card = deck.pop();
+    cards.push(card);
+    drawnHistory.push(card);
+  }
+
+  undoStack.push(cards);
+  renderLastCard(cards);
+  renderHistory();
+  updateUI();
+}
+
+function renderLastCard(cards) {
+  const zone = document.getElementById('last-card-zone');
+
+  if (drawMode === 'single' || cards.length === 1) {
+    zone.innerHTML = buildCardHTML(cards[0], true);
+  } else {
+    // Multi card layout
+    const cardEls = cards.map((c, i) => {
+      const rotation = (i - Math.floor(cards.length / 2)) * 8;
+      const offset = (i - Math.floor(cards.length / 2)) * 28;
+      return `<div style="transform:rotate(${rotation}deg) translateX(${offset}px);z-index:${i};position:relative;animation-delay:${i*0.08}s">
+        ${buildCardHTML(c, true)}
+      </div>`;
+    }).join('');
+    zone.innerHTML = `<div style="display:flex;align-items:flex-end;justify-content:center;position:relative;height:calc(var(--card-h)*1.6 + 40px)">${cardEls}</div>`;
+  }
+}
+
+function buildCardHTML(card, large = false) {
+  if (card.isJoker) {
+    return `<div class="playing-card joker${large ? '' : ''}">
+      <div class="card-corner"><div class="corner-rank" style="color:#7a2ab8">🃏</div></div>
+      <div class="face-display">
+        <div class="face-emoji">🤡</div>
+        <div class="face-name" style="color:#7a2ab8">JOKER</div>
+      </div>
+      <div class="card-corner bottom"><div class="corner-rank" style="color:#7a2ab8">🃏</div></div>
+    </div>`;
+  }
+
+  const colorClass = isRed(card.suit) ? 'red' : 'black';
+  const isFace = ['J','Q','K','A'].includes(card.rank);
+  const faceKey = card.rank + card.suit;
+  const faceEmoji = FACE_EMOJIS[faceKey] || '🂠';
+
+  const center = isFace
+    ? `<div class="face-display">
+        <div class="face-emoji">${faceEmoji}</div>
+        <div class="face-name">${RANK_NAMES[card.rank] || card.rank} de ${SUIT_NAMES[card.suit]}</div>
+       </div>`
+    : `<div class="card-center"><div class="center-suit">${card.suit}</div></div>`;
+
+  return `<div class="playing-card ${colorClass}">
+    <div class="card-corner">
+      <div class="corner-rank">${card.rank}</div>
+      <div class="corner-suit">${card.suit}</div>
+    </div>
+    ${center}
+    <div class="card-corner bottom">
+      <div class="corner-rank">${card.rank}</div>
+      <div class="corner-suit">${card.suit}</div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════
+// HISTORY
+// ════════════════════════════════
+function renderHistory() {
+  const container = document.getElementById('history-cards');
+  if (drawnHistory.length === 0) {
+    container.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:4px 0">Aucune carte tirée…</div>`;
+    return;
+  }
+
+  // Show last 20, reversed
+  const recent = [...drawnHistory].reverse().slice(0, 20);
+  container.innerHTML = recent.map(card => {
+    if (card.isJoker) {
+      return `<div class="mini-card" style="color:#7a2ab8">
+        <div class="mini-rank">🃏</div>
+      </div>`;
+    }
+    const colorClass = isRed(card.suit) ? 'red' : 'black';
+    return `<div class="mini-card ${colorClass}">
+      <div class="mini-rank">${card.rank}</div>
+      <div class="mini-suit">${card.suit}</div>
+    </div>`;
+  }).join('');
+
+  // Scroll to start
+  container.scrollLeft = 0;
+}
+
+// ════════════════════════════════
+// UNDO
+// ════════════════════════════════
+function undoDraw() {
+  if (undoStack.length === 0) return;
+  const cards = undoStack.pop();
+  cards.forEach(c => deck.push(c));
+  cards.forEach(c => {
+    const idx = drawnHistory.lastIndexOf(c);
+    if (idx >= 0) drawnHistory.splice(idx, 1);
+  });
+
+  renderHistory();
+  updateUI();
+
+  // Reset last card display
+  if (undoStack.length > 0) {
+    const prevCards = undoStack[undoStack.length - 1];
+    renderLastCard(prevCards);
+  } else {
+    document.getElementById('last-card-zone').innerHTML = `
+      <div class="empty-card">
+        <div class="empty-card-icon">🂠</div>
+        <div class="empty-card-text">Aucune carte</div>
+      </div>`;
+  }
+
+  document.getElementById('deck-empty-msg').classList.remove('show');
+}
+
+// ════════════════════════════════
+// RESET
+// ════════════════════════════════
+function resetDeck() {
+  buildDeck();
+  drawnHistory = [];
+  undoStack = [];
+  document.getElementById('last-card-zone').innerHTML = `
+    <div class="empty-card">
+      <div class="empty-card-icon">🂠</div>
+      <div class="empty-card-text">Aucune carte</div>
+    </div>`;
+  renderHistory();
+  updateUI();
+  document.getElementById('deck-empty-msg').classList.remove('show');
+
+  // Shuffle animation on deck
+  const stack = document.getElementById('deck-stack');
+  stack.style.transition = 'transform 0.1s';
+  let count = 0;
+  const shake = setInterval(() => {
+    count++;
+    stack.style.transform = count % 2 === 0 ? 'rotate(3deg) scale(1.03)' : 'rotate(-3deg) scale(1.03)';
+    if (count >= 6) {
+      clearInterval(shake);
+      stack.style.transform = '';
+    }
+  }, 80);
+}
+
+// ════════════════════════════════
+// UI UPDATE
+// ════════════════════════════════
+function updateUI() {
+  const total = RANKS.length * activeSuits.size + (jokerEnabled ? 2 : 0);
+  const remaining = deck.length;
+  const drawn = drawnHistory.length;
+
+  document.getElementById('deck-count').textContent = remaining;
+
+  // Progress
+  const pct = total > 0 ? (remaining / total) * 100 : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Deck stack opacity
+  const stack = document.getElementById('deck-stack');
+  if (remaining === 0) {
+    stack.classList.add('empty');
+  } else {
+    stack.classList.remove('empty');
+    // Fade layers based on count
+    const layers = stack.querySelectorAll('.stack-layer');
+    layers[0].style.opacity = remaining > 10 ? '0.5' : '0.1';
+    layers[1].style.opacity = remaining > 4 ? '0.7' : '0.2';
+  }
+}
+</script>
+</body>
+</html>

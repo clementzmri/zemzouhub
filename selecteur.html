@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>👆 Sélecteur</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0f1318;
+    --surface2: #161c22;
+    --border: #222a33;
+    --accent: #00d4ff;
+    --accent2: #0088ff;
+    --text: #e8f4ff;
+    --muted: #4a5a6a;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow: hidden;
+  }
+
+  .screen { display: none; flex-direction: column; height: 100vh; height: -webkit-fill-available; }
+  .screen.active { display: flex; }
+
+  /* ── MODE SELECT ── */
+  #home {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    background: radial-gradient(ellipse at 50% 30%, #001a2a 0%, var(--bg) 65%);
+    gap: 0;
+  }
+
+  .home-icon {
+    font-size: 72px;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 0 30px rgba(0,212,255,0.5));
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .home-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 5px;
+    text-align: center;
+    background: linear-gradient(135deg, #00d4ff, #0088ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+
+  .home-sub {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .mode-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mode-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,212,255,0.06), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .mode-card:active { transform: scale(0.97); border-color: var(--accent); }
+  .mode-card:active::after { opacity: 1; }
+
+  .mode-card-icon {
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .mode-card-text {}
+  .mode-card-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+  .mode-card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .mode-card-arrow {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ── FINGER MODE ── */
+  #finger {
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .finger-header {
+    padding: 56px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .finger-mode-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Touch zone */
+  .touch-zone {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Ambient glow background */
+  .touch-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, #001020 0%, var(--bg) 70%);
+    transition: background 0.5s;
+  }
+
+  .touch-bg.active-glow {
+    background: radial-gradient(ellipse at 50% 50%, #001828 0%, var(--bg) 70%);
+  }
+
+  /* Instruction overlay */
+  .touch-instruction {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .touch-instruction.hidden { opacity: 0; }
+
+  .instruct-icon { font-size: 52px; margin-bottom: 16px; opacity: 0.6; }
+  .instruct-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .instruct-sub {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-top: 8px;
+    text-align: center;
+    opacity: 0.6;
+  }
+
+  /* Finger dots */
+  .finger-dot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    transition: all 0.15s;
+    animation: dot-appear 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 20;
+    flex-direction: column;
+    gap: 2px;
+    cursor: default;
+  }
+
+  @keyframes dot-appear {
+    from { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  .finger-dot .dot-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2.5px solid currentColor;
+    opacity: 0.4;
+    animation: ring-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes ring-pulse {
+    0%,100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(1.3); opacity: 0; }
+  }
+
+  .dot-num {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .dot-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    opacity: 0.8;
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* Countdown bar */
+  .countdown-bar-wrap {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--border);
+    z-index: 10;
+    display: none;
+  }
+
+  .countdown-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    width: 100%;
+    transform-origin: left;
+    transition: transform linear;
+  }
+
+  /* Bottom controls */
+  .finger-controls {
+    padding: 16px 24px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+    background: linear-gradient(to top, var(--bg) 60%, transparent);
+  }
+
+  .fingers-count {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .fingers-count span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--accent);
+    margin-right: 4px;
+  }
+
+  .launch-btn {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 100px;
+    color: var(--bg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    padding: 16px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 6px 24px rgba(0,136,255,0.4);
+  }
+  .launch-btn:active { transform: scale(0.96); }
+  .launch-btn:disabled { opacity: 0.3; }
+
+  .reset-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:active { border-color: var(--accent); color: var(--accent); }
+
+  /* Winner reveal */
+  .winner-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .winner-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .winner-dot {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-family: 'Bebas Neue', sans-serif;
+    margin-bottom: 24px;
+    box-shadow: 0 0 80px currentColor;
+    animation: winner-pop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes winner-pop {
+    from { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .winner-dot .win-num { font-size: 52px; line-height: 1; }
+  .winner-dot .win-label { font-size: 11px; letter-spacing: 3px; opacity: 0.8; font-family: 'Syne', sans-serif; }
+
+  .winner-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 5px;
+    text-shadow: 0 0 40px currentColor;
+    margin-bottom: 8px;
+  }
+
+  .winner-sub {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+  }
+
+  .winner-again-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 100px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 32px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Particles */
+  .particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: particle-fly 1s ease-out forwards;
+  }
+
+  @keyframes particle-fly {
+    from { transform: translate(0,0) scale(1); opacity: 1; }
+    to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  /* ── NAME MODE ── */
+  #namemode {
+    background: radial-gradient(ellipse at 50% 20%, #0a001a 0%, var(--bg) 60%);
+  }
+
+  .name-header {
+    padding: 56px 24px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .name-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 24px 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .name-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+    background: linear-gradient(135deg, #00d4ff, #0088ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Names list */
+  .names-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+
+  .names-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    min-height: 40px;
+  }
+
+  .name-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 7px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    animation: chip-in 0.2s ease-out;
+  }
+
+  @keyframes chip-in {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .chip-x {
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    margin-left: 2px;
+  }
+
+  .name-add-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .name-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .name-input:focus { border-color: var(--accent); }
+  .name-input::placeholder { color: var(--muted); }
+
+  .name-add-btn {
+    background: var(--accent2);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 22px;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .name-add-btn:active { transform: scale(0.9); }
+
+  /* Saved chips */
+  .saved-row {
+    margin-bottom: 16px;
+  }
+  .saved-row-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .saved-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .saved-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .saved-pill.added { background: rgba(0,136,255,0.15); border-color: var(--accent2); color: var(--accent); }
+  .saved-pill:active { transform: scale(0.94); }
+
+  /* Pick btn */
+  .pick-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: var(--radius);
+    color: var(--bg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    padding: 20px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: all 0.2s;
+    box-shadow: 0 8px 30px rgba(0,136,255,0.35);
+  }
+  .pick-btn:active { transform: scale(0.97); }
+  .pick-btn:disabled { opacity: 0.3; }
+
+  /* Name result overlay */
+  #name-result {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    backdrop-filter: blur(8px);
+  }
+
+  #name-result.show { display: flex; }
+
+  .result-label {
+    font-size: 13px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .result-name-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 15vw, 80px);
+    letter-spacing: 4px;
+    text-align: center;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow: 0 0 60px rgba(0,212,255,0.6);
+    margin-bottom: 8px;
+    animation: name-pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes name-pop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .result-name-emoji { font-size: 64px; margin-bottom: 32px; animation: name-pop 0.4s 0.1s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+  .result-actions {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .res-btn {
+    flex: 1;
+    border-radius: 100px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .res-btn.secondary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .res-btn.primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    color: var(--bg);
+    box-shadow: 0 4px 20px rgba(0,136,255,0.3);
+  }
+
+  .res-btn:active { transform: scale(0.95); }
+
+  /* Slots animation */
+  .slot-wrap {
+    overflow: hidden;
+    height: clamp(52px, 15vw, 80px);
+    margin-bottom: 8px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .slot-reel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: slot-spin var(--duration, 0.5s) cubic-bezier(0.2, 0, 0.4, 1) forwards;
+  }
+
+  @keyframes slot-spin {
+    from { transform: translateY(0); }
+    to { transform: translateY(var(--offset, 0)); }
+  }
+
+  .slot-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 15vw, 80px);
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-shadow: 0 0 60px rgba(0,212,255,0.6);
+    line-height: 1;
+    height: clamp(52px, 15vw, 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    animation: confetti-fall var(--dur) ease-in forwards;
+    z-index: 200;
+  }
+
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ HOME ══════════════════════════════ -->
+<div class="screen active" id="home">
+  <div class="home-icon">👆</div>
+  <div class="home-title">SÉLECTEUR</div>
+  <div class="home-sub">Qui sera choisi ?</div>
+  <div class="mode-cards">
+    <div class="mode-card" onclick="showScreen('finger')">
+      <div class="mode-card-icon">🖐️</div>
+      <div class="mode-card-text">
+        <div class="mode-card-title">Mode Doigts</div>
+        <div class="mode-card-desc">Chacun tape l'écran à tour de rôle — un doigt est désigné au hasard</div>
+      </div>
+      <div class="mode-card-arrow">›</div>
+    </div>
+    <div class="mode-card" onclick="showScreen('namemode')">
+      <div class="mode-card-icon">📋</div>
+      <div class="mode-card-text">
+        <div class="mode-card-title">Mode Noms</div>
+        <div class="mode-card-desc">Entre les prénoms et tire au sort — animation de roulette</div>
+      </div>
+      <div class="mode-card-arrow">›</div>
+    </div>
+    <div class="mode-card" onclick="showScreen('graille')" style="border-color:rgba(255,160,0,0.3);background:linear-gradient(135deg,#120a00,#1a1000)">
+      <div class="mode-card-icon">🍔</div>
+      <div class="mode-card-text">
+        <div class="mode-card-title" style="color:#ffa000">Qui va chercher ?</div>
+        <div class="mode-card-desc">Désigne le boloss qui va chercher la graille</div>
+      </div>
+      <div class="mode-card-arrow" style="color:#ffa000">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ FINGER MODE ══════════════════════════════ -->
+<div class="screen" id="finger">
+  <div class="finger-header">
+    <button class="back-btn" onclick="resetFinger(); showScreen('home')">← Retour</button>
+    <div class="finger-mode-badge">MODE DOIGTS</div>
+  </div>
+
+  <div class="touch-zone" id="touch-zone">
+    <div class="touch-bg" id="touch-bg"></div>
+    <div class="touch-instruction" id="touch-instruction">
+      <div class="instruct-icon">🤚</div>
+      <div class="instruct-title">POSEZ VOS<br>DOIGTS</div>
+      <div class="instruct-sub">Chacun tape l'écran à son tour</div>
+    </div>
+    <div class="countdown-bar-wrap" id="countdown-bar-wrap">
+      <div class="countdown-bar-fill" id="countdown-bar"></div>
+    </div>
+    <div class="winner-overlay" id="winner-overlay">
+      <div class="winner-dot" id="winner-dot">
+        <div class="win-num" id="win-num">1</div>
+        <div class="win-label">CHOISI</div>
+      </div>
+      <div class="winner-title" id="winner-title" style="color:var(--accent)">JOUEUR 1</div>
+      <div class="winner-sub">C'EST TOI !</div>
+      <button class="winner-again-btn" onclick="resetFinger()">🔄 Rejouer</button>
+    </div>
+  </div>
+
+  <div class="finger-controls">
+    <div class="fingers-count"><span id="finger-count">0</span>doigt(s)</div>
+    <button class="launch-btn" id="launch-btn" onclick="startCountdown()" disabled>
+      LANCER →
+    </button>
+    <button class="reset-btn" onclick="resetFinger()">✕</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ NAME MODE ══════════════════════════════ -->
+<div class="screen" id="namemode">
+  <div class="name-header">
+    <button class="back-btn" onclick="showScreen('home')">← Retour</button>
+    <div class="finger-mode-badge">MODE NOMS</div>
+  </div>
+  <div class="name-body">
+    <div class="name-title">QUI SERA<br>CHOISI ?</div>
+
+    <!-- Saved players quick-add -->
+    <div class="saved-row" id="nm-saved-row" style="display:none">
+      <div class="saved-row-label">Joueurs sauvegardés</div>
+      <div class="saved-pills" id="nm-saved-pills"></div>
+    </div>
+
+    <div class="names-area">
+      <div class="names-chips" id="names-chips">
+        <div style="font-size:13px;color:var(--muted);font-weight:700">Ajoute des participants 👇</div>
+      </div>
+      <div class="name-add-row">
+        <input class="name-input" id="nm-input" type="text" placeholder="Prénom…" maxlength="14" autocomplete="off">
+        <button class="name-add-btn" onclick="nmAdd()">+</button>
+      </div>
+    </div>
+
+    <button class="pick-btn" id="pick-btn" onclick="nmPick()" disabled>🎲 TIRER AU SORT</button>
+  </div>
+</div>
+
+<!-- Name Result Overlay -->
+<div id="name-result">
+  <div class="result-label">Et le gagnant est…</div>
+  <div class="slot-wrap" id="slot-wrap">
+    <div class="slot-reel" id="slot-reel"></div>
+  </div>
+  <div class="result-name-emoji" id="result-emoji">🎉</div>
+  <div class="result-actions">
+    <button class="res-btn secondary" onclick="closeResult()">← Retour</button>
+    <button class="res-btn primary" onclick="nmPickAgain()">🔄 Rejouer</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════
+// NAVIGATION
+// ════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'namemode') initNameMode();
+}
+
+// ════════════════════════════
+// FINGER MODE
+// ════════════════════════════
+const FINGER_COLORS = [
+  { bg: '#ff4444', text: '#fff', glow: 'rgba(255,68,68,0.6)' },
+  { bg: '#00d4ff', text: '#001', glow: 'rgba(0,212,255,0.6)' },
+  { bg: '#3dd68c', text: '#001', glow: 'rgba(61,214,140,0.6)' },
+  { bg: '#ffd166', text: '#221', glow: 'rgba(255,209,102,0.6)' },
+  { bg: '#f96cb4', text: '#fff', glow: 'rgba(249,108,180,0.6)' },
+  { bg: '#ff9a3c', text: '#fff', glow: 'rgba(255,154,60,0.6)' },
+  { bg: '#a8e063', text: '#111', glow: 'rgba(168,224,99,0.6)' },
+  { bg: '#b06af7', text: '#fff', glow: 'rgba(176,106,247,0.6)' },
+];
+
+let fingerTaps = []; // {x, y, id, color}
+let tapCounter = 0;
+let countdownTimer = null;
+let fingerPhase = 'tapping'; // 'tapping' | 'countdown' | 'result'
+
+const touchZone = document.getElementById('touch-zone');
+
+touchZone.addEventListener('click', handleFingerTap);
+
+function handleFingerTap(e) {
+  if (fingerPhase !== 'tapping') return;
+
+  const rect = touchZone.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  if (fingerTaps.length >= 8) return;
+
+  tapCounter++;
+  const id = tapCounter;
+  const color = FINGER_COLORS[(id - 1) % FINGER_COLORS.length];
+
+  fingerTaps.push({ x, y, id, color });
+  renderFingerDots();
+  updateFingerUI();
+
+  // Hide instruction
+  if (fingerTaps.length > 0) {
+    document.getElementById('touch-instruction').classList.add('hidden');
+    document.getElementById('touch-bg').classList.add('active-glow');
+  }
+}
+
+function renderFingerDots() {
+  // Remove old dots
+  document.querySelectorAll('.finger-dot').forEach(d => d.remove());
+
+  fingerTaps.forEach(tap => {
+    const dot = document.createElement('div');
+    dot.className = 'finger-dot';
+    dot.id = `fdot-${tap.id}`;
+    dot.style.left = tap.x + 'px';
+    dot.style.top = tap.y + 'px';
+    dot.style.background = tap.color.bg + '22';
+    dot.style.border = `2.5px solid ${tap.color.bg}`;
+    dot.style.color = tap.color.bg;
+    dot.innerHTML = `
+      <div class="dot-ring"></div>
+      <div class="dot-num" style="color:${tap.color.bg}">${tap.id}</div>
+      <div class="dot-label" style="color:${tap.color.bg}88">JOUEUR</div>`;
+    touchZone.appendChild(dot);
+  });
+}
+
+function updateFingerUI() {
+  document.getElementById('finger-count').textContent = fingerTaps.length;
+  document.getElementById('launch-btn').disabled = fingerTaps.length < 2;
+}
+
+function startCountdown() {
+  if (fingerTaps.length < 2) return;
+  fingerPhase = 'countdown';
+  document.getElementById('launch-btn').disabled = true;
+
+  // Flash all dots
+  document.querySelectorAll('.finger-dot').forEach(d => {
+    d.style.transition = 'all 0.3s';
+    d.style.transform = 'translate(-50%, -50%) scale(1.15)';
+    setTimeout(() => { d.style.transform = 'translate(-50%, -50%) scale(1)'; }, 300);
+  });
+
+  // Show countdown bar
+  const barWrap = document.getElementById('countdown-bar-wrap');
+  const bar = document.getElementById('countdown-bar');
+  barWrap.style.display = 'block';
+  bar.style.transition = 'none';
+  bar.style.transform = 'scaleX(1)';
+
+  setTimeout(() => {
+    bar.style.transition = 'transform 1.8s linear';
+    bar.style.transform = 'scaleX(0)';
+  }, 50);
+
+  // Flicker dots one by one
+  let flickerCount = 0;
+  const flickerInterval = setInterval(() => {
+    flickerCount++;
+    const allDots = document.querySelectorAll('.finger-dot');
+    allDots.forEach(d => d.style.opacity = flickerCount % 2 === 0 ? '1' : '0.4');
+  }, 200);
+
+  countdownTimer = setTimeout(() => {
+    clearInterval(flickerInterval);
+    document.querySelectorAll('.finger-dot').forEach(d => d.style.opacity = '1');
+    revealWinner();
+  }, 2000);
+}
+
+function revealWinner() {
+  fingerPhase = 'result';
+  document.getElementById('countdown-bar-wrap').style.display = 'none';
+
+  const winner = fingerTaps[Math.floor(Math.random() * fingerTaps.length)];
+
+  // Dim losers
+  fingerTaps.forEach(tap => {
+    if (tap.id !== winner.id) {
+      const dot = document.getElementById(`fdot-${tap.id}`);
+      if (dot) {
+        dot.style.transition = 'all 0.5s';
+        dot.style.opacity = '0.1';
+        dot.style.transform = 'translate(-50%, -50%) scale(0.7)';
+      }
+    }
+  });
+
+  // Explode winner dot
+  const winDot = document.getElementById(`fdot-${winner.id}`);
+  if (winDot) {
+    winDot.style.transition = 'all 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+    winDot.style.transform = 'translate(-50%, -50%) scale(1.4)';
+    winDot.style.boxShadow = `0 0 60px ${winner.color.glow}`;
+    winDot.style.background = winner.color.bg + '33';
+  }
+
+  // Particles
+  spawnParticles(winner.x, winner.y + touchZone.getBoundingClientRect().top, winner.color.bg);
+
+  // Show overlay after brief delay
+  setTimeout(() => {
+    const overlay = document.getElementById('winner-overlay');
+    const dot = document.getElementById('winner-dot');
+    const numEl = document.getElementById('win-num');
+    const titleEl = document.getElementById('winner-title');
+
+    numEl.textContent = winner.id;
+    titleEl.textContent = `JOUEUR ${winner.id}`;
+    dot.style.background = winner.color.bg + '22';
+    dot.style.border = `3px solid ${winner.color.bg}`;
+    dot.style.color = winner.color.bg;
+    dot.style.boxShadow = `0 0 80px ${winner.color.glow}`;
+    titleEl.style.color = winner.color.bg;
+    titleEl.style.textShadow = `0 0 40px ${winner.color.glow}`;
+
+    overlay.classList.add('show');
+  }, 600);
+}
+
+function spawnParticles(x, y, color) {
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (i / 14) * 360;
+    const dist = 60 + Math.random() * 80;
+    const dx = Math.cos(angle * Math.PI / 180) * dist;
+    const dy = Math.sin(angle * Math.PI / 180) * dist;
+    p.style.cssText = `
+      left:${x}px; top:${y}px;
+      background:${color};
+      --dx:${dx}px; --dy:${dy}px;
+    `;
+    document.getElementById('touch-zone').appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+}
+
+function resetFinger() {
+  fingerTaps = [];
+  tapCounter = 0;
+  fingerPhase = 'tapping';
+  if (countdownTimer) clearTimeout(countdownTimer);
+
+  document.querySelectorAll('.finger-dot').forEach(d => d.remove());
+  document.getElementById('touch-instruction').classList.remove('hidden');
+  document.getElementById('touch-bg').classList.remove('active-glow');
+  document.getElementById('winner-overlay').classList.remove('show');
+  document.getElementById('countdown-bar-wrap').style.display = 'none';
+  document.getElementById('launch-btn').disabled = true;
+  document.getElementById('finger-count').textContent = '0';
+  document.querySelectorAll('.particle').forEach(p => p.remove());
+}
+
+// ════════════════════════════
+// NAME MODE
+// ════════════════════════════
+let nmNames = [];
+let savedPlayers = JSON.parse(localStorage.getItem('dart_players') || '[]');
+const EMOJIS = ['🎉','🔥','👑','⚡','🎯','🌟','💥','🏆','🚀','🎲'];
+
+function initNameMode() {
+  renderNmSaved();
+  renderNmChips();
+}
+
+function renderNmSaved() {
+  const row = document.getElementById('nm-saved-row');
+  const pills = document.getElementById('nm-saved-pills');
+  if (savedPlayers.length === 0) { row.style.display = 'none'; return; }
+  row.style.display = 'block';
+  pills.innerHTML = savedPlayers.map(name => {
+    const added = nmNames.includes(name);
+    return `<div class="saved-pill ${added ? 'added' : ''}" onclick="nmToggleSaved('${name}')">${added ? '✓ ' : ''}${name}</div>`;
+  }).join('');
+}
+
+function nmToggleSaved(name) {
+  if (nmNames.includes(name)) {
+    nmNames = nmNames.filter(n => n !== name);
+  } else {
+    nmNames.push(name);
+  }
+  renderNmChips();
+  renderNmSaved();
+  updateNmBtn();
+}
+
+function nmAdd() {
+  const input = document.getElementById('nm-input');
+  const name = input.value.trim();
+  if (!name || nmNames.includes(name)) { input.select(); return; }
+  nmNames.push(name);
+  if (!savedPlayers.includes(name)) {
+    savedPlayers.push(name);
+    localStorage.setItem('dart_players', JSON.stringify(savedPlayers));
+    renderNmSaved();
+  }
+  input.value = '';
+  renderNmChips();
+  renderNmSaved();
+  updateNmBtn();
+  input.focus();
+}
+
+document.getElementById('nm-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') nmAdd();
+});
+
+function renderNmChips() {
+  const wrap = document.getElementById('names-chips');
+  if (nmNames.length === 0) {
+    wrap.innerHTML = `<div style="font-size:13px;color:var(--muted);font-weight:700">Ajoute des participants 👇</div>`;
+    return;
+  }
+  wrap.innerHTML = nmNames.map((name, i) => `
+    <div class="name-chip">
+      <span style="color:${FINGER_COLORS[i % FINGER_COLORS.length].bg}">${name}</span>
+      <span class="chip-x" onclick="nmRemove('${name}')">✕</span>
+    </div>`).join('');
+}
+
+function nmRemove(name) {
+  nmNames = nmNames.filter(n => n !== name);
+  renderNmChips();
+  renderNmSaved();
+  updateNmBtn();
+}
+
+function updateNmBtn() {
+  document.getElementById('pick-btn').disabled = nmNames.length < 2;
+}
+
+function nmPick() {
+  if (nmNames.length < 2) return;
+  const picked = nmNames[Math.floor(Math.random() * nmNames.length)];
+  const fakeNames = [...nmNames];
+
+  // Build slot reel with fake + real names
+  const cycles = 12;
+  const items = [];
+  for (let i = 0; i < cycles; i++) {
+    items.push(fakeNames[Math.floor(Math.random() * fakeNames.length)]);
+  }
+  items.push(picked);
+
+  const itemH = window.innerWidth <= 375 ? 52 : 80;
+  const reel = document.getElementById('slot-reel');
+  reel.innerHTML = items.map(n => `<div class="slot-item">${n}</div>`).join('');
+  const offset = -(items.length - 1) * itemH;
+  reel.style.setProperty('--offset', offset + 'px');
+  reel.style.setProperty('--duration', '1.6s');
+  reel.style.animation = 'none';
+  reel.offsetHeight; // reflow
+  reel.style.animation = 'slot-spin var(--duration) cubic-bezier(0.2, 0, 0.4, 1) forwards';
+
+  const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  document.getElementById('result-emoji').textContent = emoji;
+
+  const result = document.getElementById('name-result');
+  result.classList.add('show');
+
+  // Confetti after reveal
+  setTimeout(() => spawnConfetti(), 1700);
+}
+
+function nmPickAgain() {
+  nmPick();
+}
+
+function closeResult() {
+  document.getElementById('name-result').classList.remove('show');
+}
+
+function spawnConfetti() {
+  const colors = ['#ff4444','#00d4ff','#3dd68c','#ffd166','#f96cb4','#ff9a3c'];
+  for (let i = 0; i < 30; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    const size = 6 + Math.random() * 8;
+    const isRect = Math.random() > 0.5;
+    c.style.cssText = `
+      left:${20 + Math.random() * 60}%;
+      top:0;
+      width:${size}px;
+      height:${isRect ? size * 2 : size}px;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      border-radius:${isRect ? '2px' : '50%'};
+      --dur:${0.8 + Math.random() * 1.2}s;
+      animation-delay:${Math.random() * 0.4}s;
+    `;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2500);
+  }
+}
+</script>
+<!-- ══════════════════════════════ GRAILLE MODE ══════════════════════════════ -->
+<div class="screen" id="graille" style="background:radial-gradient(ellipse at 50% 20%, #1a0a00 0%, #080c10 60%);">
+  <div class="name-header" style="padding:56px 24px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+    <button class="back-btn" onclick="showScreen('home')">← Retour</button>
+    <div class="finger-mode-badge" style="color:#ffa000">MODE GRAILLE</div>
+  </div>
+
+  <div class="name-body" style="flex:1;overflow-y:auto;padding:0 24px 20px;-webkit-overflow-scrolling:touch;">
+
+    <!-- Title -->
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:56px;margin-bottom:10px;filter:drop-shadow(0 0 20px rgba(255,160,0,0.5))">🍔</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:#ffa000;line-height:1.2;text-shadow:0 0 20px rgba(255,160,0,0.4)">
+        QUI EST LE BOLOSS<br>QUI VA CHERCHER<br>LA GRAILLE ?
+      </div>
+      <div style="font-size:12px;color:var(--muted);letter-spacing:2px;margin-top:8px">Tire au sort le sacrifié du groupe</div>
+    </div>
+
+    <!-- Saved players quick-add -->
+    <div id="gr-saved-row" style="display:none;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Joueurs sauvegardés</div>
+      <div class="saved-pills" id="gr-saved-pills"></div>
+    </div>
+
+    <!-- Names area -->
+    <div class="names-area" style="border-color:#ffa00033;margin-bottom:20px">
+      <div class="names-chips" id="gr-chips">
+        <div style="font-size:13px;color:var(--muted);font-weight:700">Ajoute les participants 👇</div>
+      </div>
+      <div class="name-add-row">
+        <input class="name-input" id="gr-input" type="text" placeholder="Prénom…" maxlength="14" autocomplete="off"
+          style="border-color:#ffa00033" onfocus="this.style.borderColor='#ffa000'" onblur="this.style.borderColor='#ffa00033'">
+        <button class="name-add-btn" onclick="grAdd()" style="background:#ffa000;color:#1a0800">+</button>
+      </div>
+    </div>
+
+    <button id="gr-pick-btn" onclick="grPick()" disabled
+      style="width:100%;background:linear-gradient(135deg,#e65c00,#ffa000);border:none;border-radius:16px;color:#1a0800;
+             font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:3px;padding:20px;cursor:pointer;
+             box-shadow:0 8px 30px rgba(255,160,0,0.35);opacity:0.35;transition:all 0.2s">
+      🍔 DÉSIGNER LE BOLOSS
+    </button>
+  </div>
+</div>
+
+<!-- Graille result overlay -->
+<div id="gr-result" style="position:fixed;inset:0;background:rgba(0,0,0,0.93);z-index:100;
+     display:none;flex-direction:column;align-items:center;justify-content:center;padding:36px;
+     backdrop-filter:blur(10px)">
+
+  <div style="font-size:80px;margin-bottom:16px;animation:name-pop 0.4s cubic-bezier(0.34,1.56,0.64,1)">🍔</div>
+
+  <div style="font-size:13px;font-weight:800;letter-spacing:4px;text-transform:uppercase;
+              color:#ffa000;margin-bottom:16px;text-align:center">
+    Le boloss désigné est…
+  </div>
+
+  <!-- Slot reel for graille -->
+  <div style="overflow:hidden;height:80px;width:100%;text-align:center;margin-bottom:4px">
+    <div id="gr-reel" style="display:flex;flex-direction:column;align-items:center"></div>
+  </div>
+
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;
+              color:#ffa00088;margin-bottom:36px;text-align:center" id="gr-suffix">
+    est le boloss 😂
+  </div>
+
+  <div style="font-size:36px;margin-bottom:28px" id="gr-emoji-result">😭</div>
+
+  <div style="display:flex;gap:12px;width:100%;max-width:320px">
+    <button onclick="closeGrResult()"
+      style="flex:1;background:#161c22;border:1px solid #2a3540;border-radius:100px;color:#e8f4ff;
+             font-family:'Syne',sans-serif;font-size:15px;font-weight:700;padding:15px;cursor:pointer">
+      ← Retour
+    </button>
+    <button onclick="grPickAgain()"
+      style="flex:1;background:linear-gradient(135deg,#e65c00,#ffa000);border:none;border-radius:100px;
+             color:#1a0800;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;padding:15px;
+             cursor:pointer;box-shadow:0 4px 20px rgba(255,160,0,0.3)">
+      🔄 Rejouer
+    </button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════
+// GRAILLE MODE
+// ════════════════════════
+let grNames = [];
+const GR_EMOJIS = ['😭','😩','💀','😤','🥲','😫','🤦','😬','🙄','😮‍💨'];
+const GR_SUFFS = [
+  'est le boloss 😂',
+  'va chercher la graille 🍔',
+  'est désigné volontaire 😂',
+  'doit descendre ! 🛗',
+  'c\'est toi le boloss 💀',
+];
+
+function grInitSaved() {
+  const row = document.getElementById('gr-saved-row');
+  const pills = document.getElementById('gr-saved-pills');
+  const saved = JSON.parse(localStorage.getItem('dart_players') || '[]');
+  if (saved.length === 0) { row.style.display = 'none'; return; }
+  row.style.display = 'block';
+  pills.innerHTML = saved.map(name => {
+    const added = grNames.includes(name);
+    return `<div class="saved-pill ${added ? 'added' : ''}" style="${added ? 'background:rgba(255,160,0,0.15);border-color:rgba(255,160,0,0.4);color:#ffa000' : ''}"
+      onclick="grToggleSaved('${name}')">${added ? '✓ ' : ''}${name}</div>`;
+  }).join('');
+}
+
+function grToggleSaved(name) {
+  if (grNames.includes(name)) { grNames = grNames.filter(n => n !== name); }
+  else { grNames.push(name); }
+  grRenderChips();
+  grInitSaved();
+  grUpdateBtn();
+}
+
+function grAdd() {
+  const input = document.getElementById('gr-input');
+  const name = input.value.trim();
+  if (!name || grNames.includes(name)) { input.select(); return; }
+  grNames.push(name);
+  const saved = JSON.parse(localStorage.getItem('dart_players') || '[]');
+  if (!saved.includes(name)) {
+    saved.push(name);
+    localStorage.setItem('dart_players', JSON.stringify(saved));
+    grInitSaved();
+  }
+  input.value = '';
+  grRenderChips();
+  grInitSaved();
+  grUpdateBtn();
+  input.focus();
+}
+
+document.getElementById('gr-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') grAdd();
+});
+
+function grRenderChips() {
+  const wrap = document.getElementById('gr-chips');
+  if (grNames.length === 0) {
+    wrap.innerHTML = `<div style="font-size:13px;color:var(--muted);font-weight:700">Ajoute les participants 👇</div>`;
+    return;
+  }
+  const colors = ['#ff4444','#ffa000','#3dd68c','#4da6ff','#f96cb4','#ff9a3c'];
+  wrap.innerHTML = grNames.map((name, i) => `
+    <div class="name-chip" style="border-color:${colors[i%colors.length]}33">
+      <span style="color:${colors[i%colors.length]}">${name}</span>
+      <span class="chip-x" onclick="grRemove('${name}')">✕</span>
+    </div>`).join('');
+}
+
+function grRemove(name) {
+  grNames = grNames.filter(n => n !== name);
+  grRenderChips();
+  grInitSaved();
+  grUpdateBtn();
+}
+
+function grUpdateBtn() {
+  const btn = document.getElementById('gr-pick-btn');
+  btn.disabled = grNames.length < 2;
+  btn.style.opacity = grNames.length < 2 ? '0.35' : '1';
+}
+
+function grPick() {
+  if (grNames.length < 2) return;
+  const picked = grNames[Math.floor(Math.random() * grNames.length)];
+
+  // Slot reel
+  const cycles = 14;
+  const items = [];
+  for (let i = 0; i < cycles; i++) {
+    items.push(grNames[Math.floor(Math.random() * grNames.length)]);
+  }
+  items.push(picked);
+
+  const itemH = 80;
+  const reel = document.getElementById('gr-reel');
+  reel.innerHTML = items.map(n =>
+    `<div style="font-family:'Bebas Neue',sans-serif;font-size:72px;letter-spacing:4px;
+                 color:#ffa000;text-shadow:0 0 40px rgba(255,160,0,0.6);
+                 line-height:1;height:80px;display:flex;align-items:center;
+                 justify-content:center;white-space:nowrap">${n}</div>`
+  ).join('');
+
+  const offset = -(items.length - 1) * itemH;
+  reel.style.setProperty('--offset', offset + 'px');
+  reel.style.setProperty('--duration', '1.8s');
+  reel.style.animation = 'none';
+  reel.offsetHeight;
+  reel.style.animation = 'slot-spin var(--duration) cubic-bezier(0.2, 0, 0.4, 1) forwards';
+
+  // Random suffix
+  const suff = GR_SUFFS[Math.floor(Math.random() * GR_SUFFS.length)];
+  document.getElementById('gr-suffix').textContent = suff;
+  document.getElementById('gr-emoji-result').textContent = GR_EMOJIS[Math.floor(Math.random() * GR_EMOJIS.length)];
+
+  document.getElementById('gr-result').style.display = 'flex';
+
+  // Dramatic vibration
+  if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 300]);
+}
+
+function grPickAgain() { grPick(); }
+
+function closeGrResult() {
+  document.getElementById('gr-result').style.display = 'none';
+}
+
+// Override showScreen to init graille saved players
+const _origShowScreen = showScreen;
+function showScreen(id) {
+  _origShowScreen(id);
+  if (id === 'graille') grInitSaved();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>👥 Équipes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d14;
+    --surface: #16161f;
+    --surface2: #1f1f2e;
+    --border: #2c2c42;
+    --accent: #7c6af7;
+    --accent2: #b06af7;
+    --green: #3dd68c;
+    --red: #f75a5a;
+    --text: #eeeeff;
+    --muted: #6666888;
+    --radius: 16px;
+    --team-colors: #f75a5a, #3dd68c, #4da6ff, #ffd166, #f96cb4, #ff9a3c, #a8e063, #56ccf2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+  }
+
+  .screen { display: none; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
+  .screen.active { display: flex; }
+
+  /* ── SETUP SCREEN ── */
+  #setup {
+    background: radial-gradient(ellipse at 60% 0%, #1a1030 0%, var(--bg) 55%);
+  }
+
+  .setup-header {
+    padding: 56px 24px 28px;
+    position: relative;
+  }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(135deg, #7c6af7, #b06af7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .page-sub {
+    font-size: 13px;
+    color: #666888;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .setup-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 40px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Section */
+  .section { margin-bottom: 28px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #666888;
+  }
+
+  .section-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Player chips area */
+  .players-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    min-height: 80px;
+  }
+
+  .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    min-height: 36px;
+  }
+
+  .player-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 7px 12px 7px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: chip-in 0.2s ease-out;
+  }
+
+  @keyframes chip-in {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .player-chip .chip-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .player-chip .chip-del {
+    font-size: 14px;
+    color: #666888;
+    margin-left: 2px;
+    line-height: 1;
+  }
+
+  .player-chip:active { transform: scale(0.94); }
+
+  /* Add player row */
+  .add-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .add-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .add-input:focus { border-color: var(--accent); }
+  .add-input::placeholder { color: #444466; }
+
+  .add-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 22px;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .add-btn:active { transform: scale(0.92); }
+
+  /* Saved players */
+  .saved-section { margin-bottom: 14px; }
+
+  .saved-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #666888;
+    margin-bottom: 8px;
+  }
+
+  .saved-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .saved-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #888aaa;
+    transition: all 0.15s;
+  }
+
+  .saved-chip.added {
+    background: rgba(124,106,247,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .saved-chip:active { transform: scale(0.94); }
+
+  /* Team count */
+  .team-count-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+
+  .team-count-info { }
+  .team-count-title { font-size: 17px; font-weight: 800; }
+  .team-count-desc { font-size: 12px; color: #666888; margin-top: 3px; }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .step-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    transition: all 0.15s;
+  }
+  .step-btn:active { transform: scale(0.9); border-color: var(--accent); }
+
+  .step-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    min-width: 32px;
+    text-align: center;
+  }
+
+  /* Preview */
+  .preview-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 8px;
+  }
+
+  .preview-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 700;
+    color: #888aaa;
+  }
+  .preview-row:last-child { border: none; }
+
+  .preview-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Generate btn */
+  .generate-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: var(--radius);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    padding: 20px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: all 0.2s;
+    box-shadow: 0 8px 30px rgba(124,106,247,0.4);
+  }
+  .generate-btn:active { transform: scale(0.97); }
+  .generate-btn:disabled { opacity: 0.4; }
+
+  /* ── RESULT SCREEN ── */
+  #result {
+    background: radial-gradient(ellipse at 40% 10%, #1a1030 0%, var(--bg) 55%);
+  }
+
+  .result-header {
+    padding: 56px 24px 24px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .reshuffle-btn {
+    background: rgba(124,106,247,0.15);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 20px;
+    color: var(--accent);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .reshuffle-btn:active { transform: scale(0.95); }
+
+  .result-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 40px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 44px;
+    letter-spacing: 4px;
+    margin-bottom: 4px;
+  }
+
+  .result-sub {
+    font-size: 13px;
+    color: #666888;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+  }
+
+  /* Team cards */
+  .team-card {
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    border: 1px solid;
+    animation: card-drop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes card-drop {
+    from { transform: translateY(-20px) scale(0.95); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .team-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .team-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .team-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+  }
+
+  .team-size {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-left: auto;
+    opacity: 0.7;
+  }
+
+  .team-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .member-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 100px;
+    padding: 7px 14px 7px 8px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .member-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  /* Alone player */
+  .alone-card {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .alone-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  .alone-name { font-size: 16px; font-weight: 800; }
+  .alone-sub { font-size: 12px; color: #666888; margin-top: 2px; }
+
+  /* Team colors */
+  .t0 { background: rgba(247,90,90,0.1); border-color: rgba(247,90,90,0.3); }
+  .t0 .team-icon { background: rgba(247,90,90,0.2); color: #f75a5a; }
+  .t0 .team-name { color: #f75a5a; }
+
+  .t1 { background: rgba(61,214,140,0.1); border-color: rgba(61,214,140,0.3); }
+  .t1 .team-icon { background: rgba(61,214,140,0.2); color: #3dd68c; }
+  .t1 .team-name { color: #3dd68c; }
+
+  .t2 { background: rgba(77,166,255,0.1); border-color: rgba(77,166,255,0.3); }
+  .t2 .team-icon { background: rgba(77,166,255,0.2); color: #4da6ff; }
+  .t2 .team-name { color: #4da6ff; }
+
+  .t3 { background: rgba(255,209,102,0.1); border-color: rgba(255,209,102,0.3); }
+  .t3 .team-icon { background: rgba(255,209,102,0.2); color: #ffd166; }
+  .t3 .team-name { color: #ffd166; }
+
+  .t4 { background: rgba(249,108,180,0.1); border-color: rgba(249,108,180,0.3); }
+  .t4 .team-icon { background: rgba(249,108,180,0.2); color: #f96cb4; }
+  .t4 .team-name { color: #f96cb4; }
+
+  .t5 { background: rgba(255,154,60,0.1); border-color: rgba(255,154,60,0.3); }
+  .t5 .team-icon { background: rgba(255,154,60,0.2); color: #ff9a3c; }
+  .t5 .team-name { color: #ff9a3c; }
+
+  .t6 { background: rgba(168,224,99,0.1); border-color: rgba(168,224,99,0.3); }
+  .t6 .team-icon { background: rgba(168,224,99,0.2); color: #a8e063; }
+  .t6 .team-name { color: #a8e063; }
+
+  .t7 { background: rgba(86,204,242,0.1); border-color: rgba(86,204,242,0.3); }
+  .t7 .team-icon { background: rgba(86,204,242,0.2); color: #56ccf2; }
+  .t7 .team-name { color: #56ccf2; }
+
+  .team-emojis { font-size: 20px; }
+
+  /* shuffle animation */
+  @keyframes shake {
+    0%,100% { transform: rotate(0deg); }
+    20% { transform: rotate(-8deg) scale(1.05); }
+    40% { transform: rotate(8deg) scale(1.05); }
+    60% { transform: rotate(-5deg); }
+    80% { transform: rotate(5deg); }
+  }
+  .shaking { animation: shake 0.5s ease-in-out; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #444466;
+  }
+  .empty-emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-size: 16px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ SETUP ══════════════════════ -->
+<div class="screen active" id="setup">
+  <div class="setup-header">
+    <div class="page-title">ÉQUIPES</div>
+    <div class="page-sub">Créateur aléatoire</div>
+  </div>
+
+  <div class="setup-body">
+
+    <!-- Joueurs actuels -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-label">Joueurs sélectionnés</div>
+        <div class="section-count" id="player-count">0 joueur</div>
+      </div>
+      <div class="players-area">
+        <!-- Saved players quick-add -->
+        <div class="saved-section" id="saved-section" style="display:none">
+          <div class="saved-title">Mes joueurs sauvegardés</div>
+          <div class="saved-chips" id="saved-chips"></div>
+        </div>
+
+        <div class="chips-wrap" id="chips-wrap">
+          <div class="empty-state" style="padding:12px 0;width:100%">
+            <div style="font-size:13px;color:#444466;font-weight:700">Ajoute des joueurs ci-dessous 👇</div>
+          </div>
+        </div>
+        <div class="add-row">
+          <input class="add-input" id="name-input" type="text" placeholder="Prénom du joueur…" maxlength="14" autocomplete="off">
+          <button class="add-btn" onclick="addPlayer()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nombre d'équipes -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-label">Nombre d'équipes</div>
+      </div>
+      <div class="team-count-row">
+        <div class="team-count-info">
+          <div class="team-count-title" id="team-count-title">2 équipes</div>
+          <div class="team-count-desc" id="team-count-desc">— joueurs par équipe</div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" onclick="changeTeams(-1)">−</button>
+          <div class="step-val" id="step-val">2</div>
+          <button class="step-btn" onclick="changeTeams(1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="section" id="preview-section" style="display:none">
+      <div class="section-header">
+        <div class="section-label">Aperçu</div>
+      </div>
+      <div class="preview-box" id="preview-box"></div>
+    </div>
+
+    <button class="generate-btn" id="generate-btn" onclick="generateTeams()" disabled>
+      🎲 CRÉER LES ÉQUIPES
+    </button>
+
+  </div>
+</div>
+
+<!-- ══════════════════════ RESULT ══════════════════════ -->
+<div class="screen" id="result">
+  <div class="result-header">
+    <button class="back-btn" onclick="showScreen('setup')">← Modifier</button>
+    <button class="reshuffle-btn" id="reshuffle-btn" onclick="reshuffle()">🔀 Remélanger</button>
+  </div>
+  <div class="result-body">
+    <div class="result-title">LES ÉQUIPES</div>
+    <div class="result-sub" id="result-sub">—</div>
+    <div id="teams-container"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let players = [];
+let nbTeams = 2;
+let savedPlayers = JSON.parse(localStorage.getItem('dart_players') || '[]');
+
+const COLORS = ['#f75a5a','#3dd68c','#4da6ff','#ffd166','#f96cb4','#ff9a3c','#a8e063','#56ccf2'];
+const TEAM_NAMES = ['Alpha','Bêta','Gamma','Delta','Epsilon','Zêta','Êta','Thêta'];
+const TEAM_EMOJIS = ['🔴','🟢','🔵','🟡','🩷','🟠','🟩','🩵'];
+
+// ══════════════════════════════════════
+// SCREENS
+// ══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+window.addEventListener('load', () => {
+  renderSavedChips();
+  updateTeamDesc();
+});
+
+// ══════════════════════════════════════
+// SAVED PLAYERS
+// ══════════════════════════════════════
+function renderSavedChips() {
+  const sec = document.getElementById('saved-section');
+  const container = document.getElementById('saved-chips');
+  if (savedPlayers.length === 0) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  container.innerHTML = savedPlayers.map(name => {
+    const isAdded = players.includes(name);
+    return `<div class="saved-chip ${isAdded ? 'added' : ''}" id="saved-${CSS.escape(name)}" onclick="toggleSaved('${name}')">${isAdded ? '✓ ' : ''}${name}</div>`;
+  }).join('');
+}
+
+function toggleSaved(name) {
+  if (players.includes(name)) {
+    removePlayer(name);
+  } else {
+    if (players.length >= 20) return;
+    players.push(name);
+    renderChips();
+    renderSavedChips();
+    updateAll();
+  }
+}
+
+// ══════════════════════════════════════
+// ADD / REMOVE PLAYERS
+// ══════════════════════════════════════
+function addPlayer() {
+  const input = document.getElementById('name-input');
+  const name = input.value.trim();
+  if (!name) return;
+  if (players.includes(name)) { input.select(); return; }
+  if (players.length >= 20) return;
+
+  players.push(name);
+
+  // Save to localStorage
+  if (!savedPlayers.includes(name)) {
+    savedPlayers.push(name);
+    localStorage.setItem('dart_players', JSON.stringify(savedPlayers));
+    renderSavedChips();
+  }
+
+  input.value = '';
+  renderChips();
+  renderSavedChips();
+  updateAll();
+  input.focus();
+}
+
+function removePlayer(name) {
+  players = players.filter(p => p !== name);
+  renderChips();
+  renderSavedChips();
+  updateAll();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('name-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addPlayer();
+  });
+});
+
+// ══════════════════════════════════════
+// RENDER CHIPS
+// ══════════════════════════════════════
+function renderChips() {
+  const wrap = document.getElementById('chips-wrap');
+  if (players.length === 0) {
+    wrap.innerHTML = `<div style="padding:12px 0;width:100%"><div style="font-size:13px;color:#444466;font-weight:700">Ajoute des joueurs ci-dessous 👇</div></div>`;
+    return;
+  }
+  wrap.innerHTML = players.map((name, i) => {
+    const color = COLORS[i % COLORS.length];
+    return `
+      <div class="player-chip" style="border-color:${color}33">
+        <div class="chip-avatar" style="background:${color}22;color:${color}">${name[0].toUpperCase()}</div>
+        <span>${name}</span>
+        <span class="chip-del" onclick="removePlayer('${name}')">✕</span>
+      </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// TEAM COUNT
+// ══════════════════════════════════════
+function changeTeams(delta) {
+  const max = Math.max(2, players.length);
+  nbTeams = Math.min(Math.max(2, nbTeams + delta), Math.min(8, max));
+  document.getElementById('step-val').textContent = nbTeams;
+  updateAll();
+}
+
+function updateTeamDesc() {
+  const n = players.length;
+  const perTeam = n > 0 ? (n / nbTeams).toFixed(1) : '—';
+  const base = Math.floor(n / nbTeams);
+  const extra = n % nbTeams;
+  let desc = n === 0 ? '— joueurs par équipe' :
+    extra === 0 ? `${base} joueurs par équipe` :
+    `${base} ou ${base + 1} joueurs par équipe`;
+
+  document.getElementById('team-count-title').textContent = `${nbTeams} équipe${nbTeams > 1 ? 's' : ''}`;
+  document.getElementById('team-count-desc').textContent = desc;
+}
+
+function updateAll() {
+  const n = players.length;
+  document.getElementById('player-count').textContent = `${n} joueur${n > 1 ? 's' : ''}`;
+
+  // Clamp nbTeams
+  if (nbTeams > n && n >= 2) nbTeams = n;
+  document.getElementById('step-val').textContent = nbTeams;
+
+  updateTeamDesc();
+  renderPreview();
+
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = n < 2;
+}
+
+// ══════════════════════════════════════
+// PREVIEW
+// ══════════════════════════════════════
+function renderPreview() {
+  const sec = document.getElementById('preview-section');
+  const box = document.getElementById('preview-box');
+  if (players.length < 2) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+
+  const teamSizes = distributeTeams(players.length, nbTeams);
+  box.innerHTML = teamSizes.map((size, i) => `
+    <div class="preview-row">
+      <div class="preview-dot" style="background:${COLORS[i % COLORS.length]}"></div>
+      <span style="color:${COLORS[i % COLORS.length]};font-weight:800">${TEAM_EMOJIS[i]} ${TEAM_NAMES[i]}</span>
+      <span style="margin-left:auto;color:#888aaa">${size} joueur${size > 1 ? 's' : ''}</span>
+    </div>`).join('');
+}
+
+function distributeTeams(total, teams) {
+  const base = Math.floor(total / teams);
+  const extra = total % teams;
+  return Array.from({ length: teams }, (_, i) => base + (i < extra ? 1 : 0));
+}
+
+// ══════════════════════════════════════
+// GENERATE
+// ══════════════════════════════════════
+function generateTeams() {
+  const shuffled = shuffle([...players]);
+  const sizes = distributeTeams(shuffled.length, nbTeams);
+  const teams = [];
+  let idx = 0;
+  sizes.forEach(size => {
+    teams.push(shuffled.slice(idx, idx + size));
+    idx += size;
+  });
+  renderResult(teams);
+  showScreen('result');
+}
+
+function reshuffle() {
+  const btn = document.getElementById('reshuffle-btn');
+  btn.classList.add('shaking');
+  setTimeout(() => btn.classList.remove('shaking'), 500);
+  setTimeout(() => generateTeams(), 150);
+}
+
+function renderResult(teams) {
+  document.getElementById('result-sub').textContent =
+    `${players.length} joueurs · ${nbTeams} équipe${nbTeams > 1 ? 's' : ''}`;
+
+  const container = document.getElementById('teams-container');
+  container.innerHTML = teams.map((members, i) => `
+    <div class="team-card t${i % 8}" style="animation-delay:${i * 0.07}s">
+      <div class="team-header">
+        <div class="team-icon">${TEAM_EMOJIS[i]}</div>
+        <div class="team-name">${TEAM_NAMES[i]}</div>
+        <div class="team-size">${members.length} joueur${members.length > 1 ? 's' : ''}</div>
+      </div>
+      <div class="team-members">
+        ${members.map((name, j) => `
+          <div class="member-pill">
+            <div class="member-avatar" style="background:${COLORS[i % COLORS.length]}33;color:${COLORS[i % COLORS.length]}">${name[0].toUpperCase()}</div>
+            ${name}
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
