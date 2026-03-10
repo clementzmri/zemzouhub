@@ -37,10 +37,11 @@
   /* ── MODE SELECT ── */
   #home {
     align-items: center;
-    justify-content: center;
-    padding: 40px 28px;
+    justify-content: flex-start;
+    padding: 0 28px 40px;
     background: radial-gradient(ellipse at 50% 30%, #001a2a 0%, var(--bg) 65%);
     gap: 0;
+    overflow-y: auto;
   }
 
   .home-icon {
@@ -733,7 +734,9 @@
 
 <!-- ══════════════════════════════ HOME ══════════════════════════════ -->
 <div class="screen active" id="home">
-  <a href="index.html" style="position:absolute;top:52px;left:24px;display:inline-flex;align-items:center;gap:6px;color:rgba(0,212,255,0.7);font-size:13px;font-weight:700;text-decoration:none;font-family:'Syne',sans-serif">← Accueil</a>
+  <div style="width:100%;padding:52px 24px 0;flex-shrink:0">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:6px;color:rgba(0,212,255,0.7);font-size:13px;font-weight:700;text-decoration:none;font-family:'Syne',sans-serif">← Accueil</a>
+  </div>
   <div class="home-icon">👆</div>
   <div class="home-title">SÉLECTEUR</div>
   <div class="home-sub">Qui sera choisi ?</div>
