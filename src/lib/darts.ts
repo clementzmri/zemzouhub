@@ -50,6 +50,8 @@ export interface Game {
   teams: GameTeam[];
   darts: Dart[];
   finishedAt?: number;
+  /** Horodatage de la dernière modification (partage en direct). */
+  updatedAt?: number;
 }
 
 export interface Visit {

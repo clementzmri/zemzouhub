@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource/anton": "^5.3.1",
     "@fontsource/barlow": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {

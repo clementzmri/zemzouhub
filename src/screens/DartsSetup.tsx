@@ -110,7 +110,7 @@ export function DartsSetup() {
   const running = current && replay(current).winner === null;
 
   const start = () => {
-    const game: Game = { id: uid(), createdAt: Date.now(), config: buildConfig(prefs), teams, darts: [] };
+    const game: Game = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), config: buildConfig(prefs), teams, darts: [] };
     write(K.game, game);
     go('partie');
   };

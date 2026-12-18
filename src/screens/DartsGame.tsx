@@ -69,7 +69,7 @@ export function DartsGame() {
       next.finishedAt = Date.now();
       saveToHistory(next);
     }
-    setGame(next);
+    setGame({ ...next, updatedAt: Date.now() });
     setMult(1);
   };
 
@@ -77,7 +77,7 @@ export function DartsGame() {
     if (!game.darts.length) return;
     const next: Game = { ...game, darts: game.darts.slice(0, -1), finishedAt: undefined };
     removeFromHistory(game.id);
-    setGame(next);
+    setGame({ ...next, updatedAt: Date.now() });
     setMult(1);
     setFlash(null);
   };
@@ -87,7 +87,7 @@ export function DartsGame() {
     if (!n || finished) return;
     const next: Game = { ...game, darts: [...game.darts, ...Array.from({ length: n }, () => ({ seg: MISS, mult: 1 as Mult }))] };
     announce(state, replay(next), next, settings.voice, setFlash);
-    setGame(next);
+    setGame({ ...next, updatedAt: Date.now() });
     setMult(1);
   };
 
@@ -433,7 +433,7 @@ function WinDialog({ game, state, onUndo }: { game: Game; state: GameState; onUn
       ...t,
       players: t.players.length > 1 ? [...t.players.slice(1), t.players[0]] : t.players,
     }));
-    write(K.game, { id: uid(), createdAt: Date.now(), config: game.config, teams, darts: [] } satisfies Game);
+    write(K.game, { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), config: game.config, teams, darts: [] } satisfies Game);
     ref.current?.close();
   };
   const scoreOf = (i: number) => state.teams[i].score;

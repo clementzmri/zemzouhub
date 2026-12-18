@@ -1,7 +1,8 @@
 import { go } from '../app';
 import { useStored, K, DEFAULTS } from '../lib/store';
 import { replay } from '../lib/darts';
-import { IconShuffle, IconTarget, IconSettings, IconPlay, IconChart } from '../icons';
+import { IconShuffle, IconTarget, IconSettings, IconPlay, IconChart, IconUsers } from '../icons';
+import { useLiveStatus } from '../lib/live';
 import { modeLabel } from './DartsSetup';
 
 export function Home() {
@@ -9,6 +10,7 @@ export function Home() {
   const [settings] = useStored(K.settings, DEFAULTS.settings);
   const [players] = useStored(K.players, DEFAULTS.players);
   const [lastDraw] = useStored(K.lastDraw, DEFAULTS.lastDraw);
+  const live = useLiveStatus();
   const state = game ? replay(game) : null;
   const running = game && state && state.winner === null;
 
@@ -57,6 +59,14 @@ export function Home() {
           <span class="tile-sub">Cricket, cut-throat, 501, 301 — en solo ou en équipes</span>
         </button>
       </nav>
+
+      <button class="live-row" onClick={() => go('direct')}>
+        <IconUsers size={22} />
+        <span>
+          <strong>Jouer en direct</strong>
+          <small>{live.status !== 'off' ? `Salle active · ${live.peers.length} connecté${live.peers.length > 1 ? 's' : ''}` : 'La partie sur tous les téléphones, avec ton pseudo'}</small>
+        </span>
+      </button>
 
       <button class="link-row" onClick={() => go('historique')}>
         <IconChart size={18} /> Historique et statistiques

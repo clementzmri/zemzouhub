@@ -92,6 +92,8 @@ export const K = {
   history: 'history',
   settings: 'settings',
   dartsPrefs: 'dartsPrefs',
+  live: 'live',
+  deviceId: 'deviceId',
 } as const;
 
 export const DEFAULTS = {

@@ -6,9 +6,12 @@ import { DartsSetup } from './screens/DartsSetup';
 import { DartsGame } from './screens/DartsGame';
 import { SettingsScreen } from './screens/Settings';
 import { History } from './screens/History';
+import { Live, joinFromUrl } from './screens/Live';
+import { useLiveSync, useLiveStatus } from './lib/live';
+import { write, K } from './lib/store';
 import { IconBack } from './icons';
 
-export type Route = '' | 'tirage' | 'flechettes' | 'partie' | 'reglages' | 'historique';
+export type Route = '' | 'tirage' | 'flechettes' | 'partie' | 'reglages' | 'historique' | 'direct';
 
 export function go(route: Route) {
   location.hash = route ? '#' + route : '';
@@ -20,7 +23,8 @@ function currentRoute(): Route {
 }
 
 export function App() {
-  const [route, setRoute] = useState<Route>(currentRoute());
+  const [route, setRoute] = useState<Route>(() => (joinFromUrl((r) => write(K.live, r)) ? 'direct' : currentRoute()));
+  useLiveSync();
   useEffect(() => {
     const on = () => {
       setRoute(currentRoute());
@@ -41,6 +45,8 @@ export function App() {
       return <SettingsScreen />;
     case 'historique':
       return <History />;
+    case 'direct':
+      return <Live />;
     default:
       return <Home />;
   }
@@ -70,6 +76,18 @@ export function ConfirmButton({ label, confirmLabel, onConfirm, class: cls }: { 
   );
 }
 
+/** Pastille « en direct » affichée quand une salle est active. */
+export function LivePill() {
+  const { status, peers } = useLiveStatus();
+  if (status === 'off') return null;
+  return (
+    <button class={'live-pill ' + status} onClick={() => go('direct')} aria-label={`En direct, ${peers.length} connectés`}>
+      <span class="live-dot" aria-hidden="true" />
+      {peers.length || ''}
+    </button>
+  );
+}
+
 /** En-tête commun avec retour. */
 export function Header({ title, back = '', right }: { title: string; back?: Route; right?: ComponentChildren }) {
   return (
@@ -78,7 +96,10 @@ export function Header({ title, back = '', right }: { title: string; back?: Rout
         <IconBack />
       </button>
       <h1>{title}</h1>
-      <div class="topbar-right">{right}</div>
+      <div class="topbar-right">
+        <LivePill />
+        {right}
+      </div>
     </header>
   );
 }
