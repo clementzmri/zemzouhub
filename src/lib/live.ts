@@ -57,7 +57,7 @@ export function isNewer(incoming: Game, local: Game | null): boolean {
 }
 
 let clientPromise: Promise<SupabaseClient> | null = null;
-function client() {
+export function client() {
   clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
     createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }),
   );

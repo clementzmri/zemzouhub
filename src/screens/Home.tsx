@@ -1,8 +1,10 @@
-import { useState } from 'preact/hooks';
+import { useState, useRef, useEffect } from 'preact/hooks';
 import { go } from '../app';
 import { useStored, K, DEFAULTS } from '../lib/store';
 import { replay } from '../lib/darts';
-import { IconShuffle, IconTarget, IconSettings, IconPlay, IconChart, IconUsers } from '../icons';
+import { IconShuffle, IconTarget, IconSettings, IconPlay, IconChart, IconUsers, IconInfo, IconX } from '../icons';
+import { ConfirmButton } from '../app';
+import { endGame } from './DartsGame';
 import { useLiveStatus, joinRoom } from '../lib/live';
 import { modeLabel } from './DartsSetup';
 
@@ -14,6 +16,7 @@ export function Home() {
   const [, setSettings] = useStored(K.settings, DEFAULTS.settings);
   const [room] = useStored<{ code: string } | null>(K.live, null);
   const [pseudoDraft, setPseudoDraft] = useState('');
+  const [info, setInfo] = useState(false);
   const live = useLiveStatus();
   const state = game ? replay(game) : null;
   const running = game && state && state.winner === null;
@@ -27,13 +30,17 @@ export function Home() {
       </svg>
       <header class="home-head">
         <div>
-          <p class="eyebrow">{settings.pseudo ? `Salut ${settings.pseudo}` : 'Salut les zays'}</p>
           <h1 class="wordmark">ZEMZOU’HUB</h1>
           <p class="tagline">L’appli pour faciliter la vie des zays.</p>
         </div>
-        <button class="icon-btn" aria-label="Réglages" onClick={() => go('reglages')}>
-          <IconSettings />
-        </button>
+        <div class="home-actions">
+          <button class="icon-btn" aria-label="À propos" onClick={() => setInfo(true)}>
+            <IconInfo />
+          </button>
+          <button class="icon-btn" aria-label="Réglages" onClick={() => go('reglages')}>
+            <IconSettings />
+          </button>
+        </div>
       </header>
 
       {settings.pseudo ? (
@@ -81,6 +88,7 @@ export function Home() {
       )}
 
       {running && (
+        <div class="resume-wrap">
         <button class="resume" onClick={() => go('partie')}>
           <span class="resume-icon"><IconPlay size={18} /></span>
           <span>
@@ -90,6 +98,8 @@ export function Home() {
             </small>
           </span>
         </button>
+        <ConfirmButton class="btn btn-ghost btn-sm resume-end" label="Terminer la partie" confirmLabel="Appuie encore pour terminer" onConfirm={endGame} />
+        </div>
       )}
 
       <nav class="tiles" aria-label="Outils">
@@ -119,6 +129,26 @@ export function Home() {
       <button class="link-row" onClick={() => go('historique')}>
         <IconChart size={18} /> Historique et statistiques
       </button>
+      {info && <InfoDialog onClose={() => setInfo(false)} />}
     </main>
+  );
+}
+
+function InfoDialog({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} class="info" onClose={onClose} aria-labelledby="info-title">
+      <h2 id="info-title">Le Zemzou’Hub</h2>
+      <p>Appli développée par Zemzou, pour les zays.</p>
+      <p>Désolé s’il reste quelques petits bugs, c’est fait maison !</p>
+      <p>Si vous avez des idées pour l’améliorer, dites-le-moi.</p>
+      <button class="btn btn-primary" onClick={() => ref.current?.close()}>Compris</button>
+      <button class="icon-btn info-close" aria-label="Fermer" onClick={() => ref.current?.close()}>
+        <IconX />
+      </button>
+    </dialog>
   );
 }

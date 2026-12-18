@@ -76,3 +76,6 @@ export function CricketMark({ n, size = 30 }: { n: number; size?: number }) {
     </svg>
   );
 }
+export const IconInfo = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></svg>
+);

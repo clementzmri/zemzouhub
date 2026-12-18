@@ -1,6 +1,6 @@
 import { teamVars } from '../lib/teams';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Header, go } from '../app';
+import { Header, go, ConfirmButton } from '../app';
 import { useStored, K, DEFAULTS, write, read } from '../lib/store';
 import {
   Game,
@@ -20,7 +20,7 @@ import {
 } from '../lib/darts';
 import { uid } from '../lib/random';
 import { CricketMark, IconUndo, IconTrophy, IconChart, IconX } from '../icons';
-import { modeLabel } from './DartsSetup';
+import { modeLabel, shortModeLabel } from './DartsSetup';
 import { useLiveStatus, goOnline } from '../lib/live';
 
 function say(text: string) {
@@ -99,15 +99,11 @@ export function DartsGame() {
   return (
     <div class="game">
       <Header
-        title={modeLabel(game.config)}
+        title={shortModeLabel(game.config)}
         right={
           <>
-            {live.status === 'off' && settings.pseudo && (
-              <button class="btn btn-ghost btn-sm" onClick={() => goOnline(`${modeLabel(game.config)} · ${game.teams.map((t) => t.name).join(' vs ')}`)}>
-                Mettre en ligne
-              </button>
-            )}
-            <span class="round-pill">Tour {round}{game.config.maxRounds ? `/${game.config.maxRounds}` : ''}</span>
+            {!finished && <ConfirmButton class="btn btn-ghost btn-sm" label="Terminer" confirmLabel="Sûr ?" onConfirm={endGame} />}
+            <span class="round-pill" aria-label="Tour">T{round}{game.config.maxRounds ? `/${game.config.maxRounds}` : ''}</span>
             <button class="icon-btn" aria-label="Statistiques" aria-pressed={showStats} onClick={() => setShowStats(!showStats)}>
               <IconChart />
             </button>
@@ -116,7 +112,16 @@ export function DartsGame() {
       />
       <main class="game-main">
         {showStats ? (
-          <StatsTable game={game} state={state} />
+          <>
+            <StatsTable game={game} state={state} />
+            {live.status === 'off' && settings.pseudo && (
+              <p class="center pad">
+                <button class="btn btn-ghost" onClick={() => goOnline(`${modeLabel(game.config)} · ${game.teams.map((t) => t.name).join(' vs ')}`)}>
+                  Mettre la partie en ligne
+                </button>
+              </p>
+            )}
+          </>
         ) : game.config.kind === 'cricket' ? (
           <CricketBoard game={game} config={game.config} state={state} />
         ) : (
@@ -197,9 +202,12 @@ function TeamHead({ game, state, i }: { game: Game; state: GameState; i: number 
   const nextPlayer = active ? state.current!.player : nextPlayerOf(game, state, i);
   return (
     <div class={'col-head' + (active ? ' active' : '')} style={{ ...teamVars(t.color) }}>
-      <span class="col-name">{t.name}</span>
       <span class="col-score">{score}</span>
-      {t.players.length > 1 || t.players[0] !== t.name ? <span class="col-player">{active ? '▶ ' : ''}{nextPlayer}</span> : <span class="col-player">{active ? 'À toi' : '\u00a0'}</span>}
+      <span class="col-players">
+        {t.players.map((p) => (
+          <span class={p === nextPlayer ? 'next' : ''}>{p}</span>
+        ))}
+      </span>
     </div>
   );
 }
@@ -265,7 +273,7 @@ function X01Board({ game, config, state }: { game: Game; config: X01Config; stat
         const last = [...state.visits].reverse().find((v) => v.team === i);
         return (
           <section class={'x01-col' + (active ? ' active' : '')} style={{ ...teamVars(t.color) }} aria-current={active ? 'true' : undefined}>
-            <span class="col-name">{t.name}</span>
+            {t.players.length === 1 && <span class="col-name">{t.players[0]}</span>}
             <span class="x01-score">{ts.score}</span>
             {!ts.opened && <span class="tag">Double pour ouvrir</span>}
             <span class="x01-last">{last ? (last.bust ? 'Bust' : `Dernière : ${last.value}`) : '\u00a0'}</span>
@@ -292,6 +300,21 @@ function X01Board({ game, config, state }: { game: Game; config: X01Config; stat
   );
 }
 
+/** Moyenne du joueur : marques par tour au cricket, points par tour (3 fléchettes) en x01. */
+function avgLine(game: Game, state: GameState, player: string, team: number): string {
+  const s = state.stats.find((x) => x.name === player && x.team === team);
+  if (!s || !s.darts) return 'Moyenne : –';
+  if (game.config.kind === 'cricket') return `Moyenne : ${((s.marks / s.darts) * 3).toFixed(1).replace('.', ',')} touches / tour`;
+  return `Moyenne : ${((s.points / s.darts) * 3).toFixed(1).replace('.', ',')} pts / tour`;
+}
+
+/** Termine la partie en cours (sans l'enregistrer si elle n'est pas finie). */
+export function endGame() {
+  write(K.game, null);
+  write(K.live, null);
+  go('');
+}
+
 function TurnBar({ game, state, flash }: { game: Game; state: GameState; flash: string | null }) {
   const cur = state.current;
   if (!cur) return <div class="turnbar" aria-live="polite">{flash}</div>;
@@ -307,7 +330,7 @@ function TurnBar({ game, state, flash }: { game: Game; state: GameState; flash: 
     <div class="turnbar" style={{ ...teamVars(team.color) }}>
       <div class="turn-who">
         <span class="turn-player">{cur.player}</span>
-        {team.players.length > 1 || team.players[0] !== team.name ? <span class="turn-team">{team.name}</span> : null}
+        <span class="turn-avg">{avgLine(game, state, cur.player, cur.team)}</span>
       </div>
       <div class="turn-darts" aria-label="Fléchettes de la volée">
         {slots.map((d) => (
@@ -459,7 +482,7 @@ function WinDialog({ game, state, onUndo }: { game: Game; state: GameState; onUn
       <div class="win-head" style={{ ...teamVars(winner.color) }}>
         <IconTrophy size={36} />
         <h2 id="win-title">{winner.name}</h2>
-        <p>{winner.players.length > 1 ? winner.players.join(' & ') + ' gagnent' : 'gagne la partie'}</p>
+        <p>{winner.players.length > 1 ? 'gagnent la partie' : 'gagne la partie'}</p>
       </div>
       <ol class="ranking">
         {state.ranking.map((i, k) => (

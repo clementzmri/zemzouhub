@@ -8,6 +8,7 @@ import { SettingsScreen } from './screens/Settings';
 import { History } from './screens/History';
 import { Live, joinFromUrl } from './screens/Live';
 import { useLiveSync, useLiveStatus } from './lib/live';
+import { startRosterSync } from './lib/roster';
 import { write, K } from './lib/store';
 import { IconBack } from './icons';
 
@@ -25,6 +26,7 @@ function currentRoute(): Route {
 export function App() {
   const [route, setRoute] = useState<Route>(() => (joinFromUrl((r) => write(K.live, r)) ? 'direct' : currentRoute()));
   useLiveSync();
+  useEffect(() => startRosterSync(), []);
   useEffect(() => {
     const on = () => {
       setRoute(currentRoute());

@@ -93,6 +93,7 @@ export const K = {
   settings: 'settings',
   dartsPrefs: 'dartsPrefs',
   live: 'live',
+  tombstones: 'playerTombstones',
   deviceId: 'deviceId',
 } as const;
 

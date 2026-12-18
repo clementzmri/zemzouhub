@@ -5,6 +5,8 @@ export interface Player {
   name: string;
   /** Niveau 1 à 5, utilisé seulement si l'équilibrage est activé. */
   level: number;
+  /** Dernière modification (ms), pour fusionner la liste commune. */
+  updatedAt?: number;
 }
 
 export interface DrawOptions {

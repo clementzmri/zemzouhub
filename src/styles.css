@@ -1360,7 +1360,7 @@ h2,
   letter-spacing: 0.04em;
 }
 .wordmark {
-  font-size: clamp(3.2rem, 16vw, 4.4rem);
+  font-size: clamp(2.6rem, 13vw, 4.4rem);
   line-height: 0.95;
   text-shadow: 3px 3px 0 var(--primary);
 }
@@ -1650,4 +1650,127 @@ dialog.win {
 .dock-toggle {
   max-width: 40rem;
   margin: 0 auto 10px;
+}
+
+.modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.mode {
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  padding: 0 6px;
+  text-align: center;
+}
+.mode[aria-checked='true'] {
+  padding: 0 6px;
+}
+.segmented.small button {
+  min-height: 34px;
+  font-size: 0.85rem;
+}
+.segmented button {
+  padding: 0 4px;
+  font-size: 0.85rem;
+}
+.draw-teams {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+.draw-teams li {
+  display: flex;
+  align-items: center;
+}
+
+.col-players {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  max-width: 100%;
+}
+.col-players span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+.col-players span.next {
+  opacity: 1;
+  font-weight: 700;
+}
+.col-head.active .col-players span.next::before {
+  content: '▶ ';
+}
+.turn-avg {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.home-actions {
+  display: flex;
+  gap: 2px;
+}
+.resume-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.resume-end {
+  align-self: flex-end;
+}
+dialog.info {
+  width: min(90vw, 24rem);
+  padding: 24px 20px 20px;
+  border: 2px solid var(--cream);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--text);
+  position: fixed;
+}
+dialog.info::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+dialog.info h2 {
+  margin: 0 0 12px;
+  font-size: 1.8rem;
+  text-shadow: 2px 2px 0 var(--primary);
+}
+dialog.info p {
+  margin: 0 0 10px;
+  font-size: 1.02rem;
+}
+dialog.info .btn-primary {
+  width: 100%;
+  margin-top: 8px;
+}
+.info-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.game .topbar {
+  gap: 4px;
+  padding-left: 4px;
+  padding-right: 6px;
+}
+.game .topbar h1 {
+  font-size: 1.25rem;
+  min-width: 4.5em;
+}
+.game .topbar .btn-sm {
+  padding: 0 10px;
+}
+.game .topbar-right {
+  gap: 4px;
 }

@@ -2,71 +2,28 @@ import { teamVars } from '../lib/teams';
 import { useState, useMemo } from 'preact/hooks';
 import { Header, go } from '../app';
 import { useStored, K, DEFAULTS, SavedDraw, write } from '../lib/store';
-import { drawTeams, teamSizes, teamNames, TEAM_COLORS, Player, pickOne } from '../lib/teams';
-import { uid } from '../lib/random';
-import { IconPlus, IconTrash, IconShuffle, IconShare, IconTarget, IconX, IconDice, IconCheck } from '../icons';
+import { teamSizes, Player, pickOne } from '../lib/teams';
+import { IconShuffle, IconShare, IconTarget, IconX, IconDice } from '../icons';
 import { Toggle } from './Settings';
+import { RosterPicker } from './Roster';
+import { makeDraw } from '../lib/drawing';
 
 export function Draw() {
-  const [players, setPlayers] = useStored(K.players, DEFAULTS.players);
-  const [present, setPresent] = useStored(K.present, DEFAULTS.present);
+  const [players] = useStored(K.players, DEFAULTS.players);
+  const [present] = useStored(K.present, DEFAULTS.present);
   const [prefs, setPrefs] = useStored(K.drawPrefs, DEFAULTS.drawPrefs);
-  const [rules, setRules] = useStored(K.rules, DEFAULTS.rules);
-  const [lastDraw, setLastDraw] = useStored(K.lastDraw, DEFAULTS.lastDraw);
-  const [history, setHistory] = useStored(K.drawHistory, DEFAULTS.drawHistory);
+  const [rules] = useStored(K.rules, DEFAULTS.rules);
+  const [lastDraw] = useStored(K.lastDraw, DEFAULTS.lastDraw);
   const [view, setView] = useState<'setup' | 'result'>('setup');
-  const [name, setName] = useState('');
-  const [editing, setEditing] = useState(false);
   const [drawCount, setDrawCount] = useState(0);
 
   const here = players.filter((p) => present.includes(p.id));
   const sizes = teamSizes(here.length, prefs);
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
 
-  const add = () => {
-    const n = name.trim();
-    if (!n) return;
-    if (players.some((p) => p.name.toLowerCase() === n.toLowerCase())) {
-      const existing = players.find((p) => p.name.toLowerCase() === n.toLowerCase())!;
-      if (!present.includes(existing.id)) setPresent([...present, existing.id]);
-      setName('');
-      return;
-    }
-    const p: Player = { id: uid(), name: n, level: 3 };
-    setPlayers([...players, p]);
-    setPresent([...present, p.id]);
-    setName('');
-  };
-
-  const toggle = (id: string) => setPresent(present.includes(id) ? present.filter((x) => x !== id) : [...present, id]);
-  const remove = (id: string) => {
-    setPlayers(players.filter((p) => p.id !== id));
-    setPresent(present.filter((x) => x !== id));
-    setRules({
-      apart: rules.apart.filter((r) => !r.includes(id)),
-      together: rules.together.filter((r) => !r.includes(id)),
-    });
-  };
-  const setLevel = (id: string, level: number) => setPlayers(players.map((p) => (p.id === id ? { ...p, level } : p)));
-
   const doDraw = () => {
     if (here.length < 2) return;
-    const r = drawTeams(here, {
-      ...prefs,
-      previous: lastDraw?.teams.map((t) => t.playerIds),
-      apart: rules.apart,
-      together: rules.together,
-    });
-    const names = prefs.funNames ? teamNames(r.teams.length) : r.teams.map((_, i) => `Équipe ${i + 1}`);
-    // Les équipes sont rangées dans l'ordre de passage.
-    const saved: SavedDraw = {
-      at: Date.now(),
-      teams: r.order.map((i, k) => ({ name: names[k], color: TEAM_COLORS[k % TEAM_COLORS.length], playerIds: r.teams[i].map((p) => p.id) })),
-      order: r.order.map((_, k) => k),
-      warnings: r.warnings,
-    };
-    setLastDraw(saved);
-    setHistory([saved, ...history].slice(0, 20));
+    makeDraw(here, prefs);
     setDrawCount((c) => c + 1);
     setView('result');
     if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
@@ -91,62 +48,7 @@ export function Draw() {
         }
       />
       <main class="page with-dock">
-        <section class="card">
-          <div class="row-between">
-            <h2 class="h2">Qui est là ?</h2>
-            <span class="count" aria-live="polite">
-              {here.length} / {players.length}
-            </span>
-          </div>
-          <form
-            class="add-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              add();
-            }}
-          >
-            <label class="sr-only" for="new-player">Nom du joueur</label>
-            <input id="new-player" value={name} placeholder="Ajouter un zay…" autocomplete="off" enterkeyhint="done" onInput={(e) => setName(e.currentTarget.value)} />
-            <button class="btn btn-primary" aria-label="Ajouter" disabled={!name.trim()}>
-              <IconPlus />
-            </button>
-          </form>
-          {players.length > 0 && (
-            <div class="row-gap quick">
-              <button class="btn btn-ghost btn-sm" onClick={() => setPresent(players.map((p) => p.id))}>Tout le monde</button>
-              <button class="btn btn-ghost btn-sm" onClick={() => setPresent([])}>Personne</button>
-              <button class="btn btn-ghost btn-sm" aria-pressed={editing} onClick={() => setEditing(!editing)}>
-                {editing ? 'Terminer' : prefs.balance ? 'Niveaux / supprimer' : 'Supprimer'}
-              </button>
-            </div>
-          )}
-          {editing ? (
-            <ul class="people">
-              {players.map((p) => (
-                <li key={p.id} class="person">
-                  <span class="person-name">{p.name}</span>
-                  {prefs.balance && <Level value={p.level} name={p.name} onChange={(l) => setLevel(p.id, l)} />}
-                  <button class="icon-btn danger" aria-label={`Supprimer ${p.name}`} onClick={() => remove(p.id)}>
-                    <IconTrash size={18} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div class="roster" role="group" aria-label="Joueurs présents">
-              {players.map((p) => {
-                const on = present.includes(p.id);
-                return (
-                  <button key={p.id} class={'pchip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => toggle(p.id)}>
-                    {on && <IconCheck size={14} />}
-                    {p.name}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {!players.length && <p class="hint">Ajoute les joueurs une seule fois : ils resteront enregistrés pour les prochaines soirées.</p>}
-        </section>
+        <RosterPicker showLevels={prefs.balance} />
 
         <section class="card">
           <h2 class="h2">Format</h2>
@@ -196,16 +98,6 @@ export function Draw() {
         </button>
       </div>
     </>
-  );
-}
-
-function Level({ value, name, onChange }: { value: number; name: string; onChange: (v: number) => void }) {
-  return (
-    <div class="level" role="radiogroup" aria-label={`Niveau de ${name}`}>
-      {[1, 2, 3, 4, 5].map((l) => (
-        <button key={l} role="radio" aria-checked={value === l} aria-label={`Niveau ${l}`} class={l <= value ? 'filled' : ''} onClick={() => onChange(l)} />
-      ))}
-    </div>
   );
 }
 
@@ -310,7 +202,7 @@ function DrawResult({ draw, byId, onRedraw, onEdit }: { draw: SavedDraw; byId: M
   const text = draw.teams.map((t, i) => `${i + 1}. ${t.name} : ${t.playerIds.map((id) => byId.get(id)?.name ?? '?').join(', ')}`).join('\n');
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const body = `Tirage zemzou’hub\n${text}`;
+    const body = `Tirage Zemzou’Hub\n${text}`;
     try {
       if (navigator.share) await navigator.share({ text: body });
       else {
