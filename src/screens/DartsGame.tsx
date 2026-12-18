@@ -424,7 +424,7 @@ function Keypad({
       <div class="mods">
         <button class="key mod" aria-pressed={mult === 2} onClick={() => setMult(mult === 2 ? 1 : 2)}>Double</button>
         <button class="key mod" aria-pressed={mult === 3} onClick={() => setMult(mult === 3 ? 1 : 3)}>Triple</button>
-        <button class="key act" onClick={() => onDart({ seg: MISS, mult: 1 })}>Raté</button>
+        <button class="key act" onClick={() => onDart({ seg: MISS, mult: 1 })} aria-label="Raté (0 point)">0</button>
         <button class="key act" onClick={onEndVisit} aria-label="Fin de volée">Fin</button>
         <button class="key act" onClick={onUndo} disabled={!canUndo} aria-label="Annuler la dernière fléchette">
           <IconUndo size={20} />

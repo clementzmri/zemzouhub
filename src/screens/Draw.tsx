@@ -172,10 +172,7 @@ function RulesEditor({ players }: { players: Player[] }) {
   );
 }
 
-const QUESTIONS = ['Qui commence ?', 'Qui va chercher les boissons ?', 'Qui range ?', 'Qui choisit le prochain jeu ?'];
-
 function PickSomeone({ players }: { players: Player[] }) {
-  const [q, setQ] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   if (players.length < 2) return null;
   return (
@@ -183,15 +180,10 @@ function PickSomeone({ players }: { players: Player[] }) {
       <h2 class="h2">
         <IconDice size={18} /> Désigner quelqu’un
       </h2>
-      <div class="chips">
-        {QUESTIONS.map((t, i) => (
-          <button class="chip" aria-pressed={q === i} onClick={() => setQ(i)}>{t}</button>
-        ))}
-      </div>
       <button class="btn btn-ghost" onClick={() => setChosen(pickOne(players)!.name)}>Tirer un nom</button>
       {chosen && (
         <p class="pick-result" aria-live="polite" key={chosen + Math.random()}>
-          {QUESTIONS[q].replace(' ?', '')} : <strong>{chosen}</strong>
+          <strong>{chosen}</strong>
         </p>
       )}
     </section>

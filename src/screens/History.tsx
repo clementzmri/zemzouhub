@@ -1,5 +1,6 @@
-import { useEffect } from 'preact/hooks';
-import { Header, ConfirmButton } from '../app';
+import { useEffect, useState } from 'preact/hooks';
+import { IconTrash } from '../icons';
+import { Header } from '../app';
 import { useStored, K, DEFAULTS } from '../lib/store';
 import { syncHistory, deleteGame, HistoryStatus } from '../lib/sharedHistory';
 import { replay } from '../lib/darts';
@@ -18,6 +19,7 @@ interface Agg {
 
 export function History() {
   const [history] = useStored(K.history, DEFAULTS.history);
+  const [shown, setShown] = useState(10);
   const [sync] = useStored<HistoryStatus | null>('historyStatus', null);
   useEffect(() => {
     syncHistory();
@@ -64,13 +66,14 @@ export function History() {
         {!history.length && <p class="hint">Les parties terminées apparaîtront ici, avec les statistiques de chacun.</p>}
         {leaderboard.length > 0 && (
           <section class="card">
-            <h2 class="h2">Classement de la bande</h2>
+            <h2 class="h2">Classement</h2>
             <div class="stats-wrap">
               <table class="stats">
                 <thead>
                   <tr>
                     <th scope="col">Joueur</th>
                     <th scope="col">Victoires</th>
+                    <th scope="col">% vict.</th>
                     <th scope="col">Moy. x01</th>
                     <th scope="col">Marques / volée</th>
                   </tr>
@@ -82,6 +85,7 @@ export function History() {
                       <td>
                         {a.wins}/{a.games}
                       </td>
+                      <td>{Math.round((a.wins / a.games) * 100)} %</td>
                       <td>{a.x01Darts ? ((a.x01Points / a.x01Darts) * 3).toFixed(1) : '–'}</td>
                       <td>{a.crDarts ? ((a.crMarks / a.crDarts) * 3).toFixed(2) : '–'}</td>
                     </tr>
@@ -95,7 +99,7 @@ export function History() {
           <section class="card">
             <h2 class="h2">Dernières parties</h2>
             <ul class="history">
-              {rows.map(({ g, s }) => (
+              {rows.slice(0, shown).map(({ g, s }) => (
                 <li>
                   <span class="dot" style={{ background: s.winner !== null ? g.teams[s.winner].color : '#888' }} aria-hidden="true" />
                   <span class="history-main">
@@ -104,13 +108,36 @@ export function History() {
                       {modeLabel(g.config)} · {g.teams.length} {g.teams.length > 1 ? 'équipes' : 'équipe'} · {fmtDate(g.finishedAt ?? g.createdAt)}
                     </small>
                   </span>
-                  <ConfirmButton class="btn btn-ghost btn-xs" label="Suppr." confirmLabel="Sûr ?" onConfirm={() => deleteGame(g.id)} />
+                  <DeleteGame id={g.id} />
                 </li>
               ))}
             </ul>
+            {rows.length > shown && (
+              <button class="btn btn-ghost btn-sm more" onClick={() => setShown(shown + 10)}>
+                Voir plus ({rows.length - shown} autres)
+              </button>
+            )}
           </section>
         )}
       </main>
     </>
+  );
+}
+
+function DeleteGame({ id }: { id: string }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  return (
+    <button
+      class={'btn btn-xs del-game' + (armed ? ' armed' : '')}
+      aria-label={armed ? 'Confirmer la suppression de la partie' : 'Supprimer la partie'}
+      onClick={() => (armed ? deleteGame(id) : setArmed(true))}
+    >
+      {armed ? 'Supprimer ?' : <IconTrash size={16} />}
+    </button>
   );
 }

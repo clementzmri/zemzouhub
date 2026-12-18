@@ -1953,3 +1953,18 @@ dialog.info .btn-primary {
 .sync-bad {
   color: var(--accent-text);
 }
+.del-game {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  min-width: 40px;
+}
+.del-game.armed {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.history + .more {
+  width: 100%;
+  margin-top: 10px;
+}
