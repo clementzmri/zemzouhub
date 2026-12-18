@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'preact/hooks';
 import { go } from '../app';
 import { useStored, K, DEFAULTS } from '../lib/store';
 import { replay } from '../lib/darts';
-import { IconShuffle, IconTarget, IconSettings, IconPlay, IconChart, IconUsers, IconInfo, IconX } from '../icons';
+import { IconShuffle, IconTarget, IconSettings, IconPlay, IconChart, IconUsers, IconInfo, IconX, IconHand } from '../icons';
 import { ConfirmButton } from '../app';
 import { endGame } from './DartsGame';
 import { useLiveStatus, joinRoom } from '../lib/live';
@@ -117,6 +117,14 @@ export function Home() {
           <span class="tile-sub">Cricket, cut-throat, 501, 301 — en solo ou en équipes</span>
         </button>
       </nav>
+
+      <button class="tile-row" onClick={() => go('doigts')}>
+        <IconHand size={26} />
+        <span>
+          <strong>Doigt du destin</strong>
+          <small>Chacun pose un doigt, le hasard en choisit un</small>
+        </span>
+      </button>
 
       <button class="live-row" onClick={() => go('direct')}>
         <IconUsers size={22} />
