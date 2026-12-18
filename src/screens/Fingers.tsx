@@ -3,7 +3,7 @@ import { Header } from '../app';
 import { TEAM_COLORS, inkOn } from '../lib/teams';
 
 /**
- * « Le doigt du destin » : chacun pose un doigt sur l'écran, et après un court
+ * « Chooser fait maison » : chacun pose un doigt sur l'écran, et après un court
  * compte à rebours l'appli en désigne un au hasard (ou répartit les doigts en équipes).
  * iPhone : 5 doigts maximum en même temps (limite d'iOS) ; Android et iPad : davantage.
  */
@@ -137,19 +137,11 @@ export function Fingers() {
 
   const teamColor = (i: number) => TEAM_COLORS[i % TEAM_COLORS.length];
   const hint =
-    phase === 'done'
-      ? mode === 'one'
-        ? 'C’est lui ! Lâchez tout puis reposez vos doigts pour rejouer.'
-        : 'Équipes faites ! Lâchez tout puis reposez vos doigts pour rejouer.'
-      : phase === 'count'
-        ? 'Ne bougez plus…'
-        : fingers.size === 1
-          ? 'Il faut au moins 2 doigts'
-          : 'Chacun pose un doigt sur l’écran';
+    phase === 'done' ? '' : phase === 'count' ? 'Ne bougez plus…' : fingers.size === 1 ? 'Il faut au moins 2 doigts' : '';
 
   return (
     <div class="fingers-screen">
-      <Header title="Doigt du destin" />
+      <Header title="Chooser fait maison" />
       <div class="fingers-opts">
         <div class="segmented small" role="radiogroup" aria-label="Mode">
           <button role="radio" aria-checked={mode === 'one'} onClick={() => setMode('one')}>Désigner 1</button>

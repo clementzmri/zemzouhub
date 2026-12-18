@@ -121,7 +121,7 @@ export function Home() {
       <button class="tile-row" onClick={() => go('doigts')}>
         <IconHand size={26} />
         <span>
-          <strong>Doigt du destin</strong>
+          <strong>Chooser fait maison</strong>
           <small>Chacun pose un doigt, le hasard en choisit un</small>
         </span>
       </button>
