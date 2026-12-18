@@ -115,30 +115,35 @@ export function Draw() {
               <button class="btn btn-ghost btn-sm" onClick={() => setPresent(players.map((p) => p.id))}>Tout le monde</button>
               <button class="btn btn-ghost btn-sm" onClick={() => setPresent([])}>Personne</button>
               <button class="btn btn-ghost btn-sm" aria-pressed={editing} onClick={() => setEditing(!editing)}>
-                {editing ? 'Terminer' : 'Modifier la liste'}
+                {editing ? 'Terminer' : prefs.balance ? 'Niveaux / supprimer' : 'Supprimer'}
               </button>
             </div>
           )}
-          <ul class="people">
-            {players.map((p) => {
-              const on = present.includes(p.id);
-              return (
-                <li key={p.id} class={'person' + (on ? ' on' : '')}>
-                  <button class="person-main" aria-pressed={on} onClick={() => toggle(p.id)}>
-                    <span class="check" aria-hidden="true">{on && <IconCheck size={16} />}</span>
-                    <span class="person-name">{p.name}</span>
-                    <span class="sr-only">{on ? 'présent' : 'absent'}</span>
-                  </button>
+          {editing ? (
+            <ul class="people">
+              {players.map((p) => (
+                <li key={p.id} class="person">
+                  <span class="person-name">{p.name}</span>
                   {prefs.balance && <Level value={p.level} name={p.name} onChange={(l) => setLevel(p.id, l)} />}
-                  {editing && (
-                    <button class="icon-btn danger" aria-label={`Supprimer ${p.name}`} onClick={() => remove(p.id)}>
-                      <IconTrash size={18} />
-                    </button>
-                  )}
+                  <button class="icon-btn danger" aria-label={`Supprimer ${p.name}`} onClick={() => remove(p.id)}>
+                    <IconTrash size={18} />
+                  </button>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          ) : (
+            <div class="roster" role="group" aria-label="Joueurs présents">
+              {players.map((p) => {
+                const on = present.includes(p.id);
+                return (
+                  <button key={p.id} class={'pchip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => toggle(p.id)}>
+                    {on && <IconCheck size={14} />}
+                    {p.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {!players.length && <p class="hint">Ajoute les joueurs une seule fois : ils resteront enregistrés pour les prochaines soirées.</p>}
         </section>
 
@@ -164,17 +169,14 @@ export function Draw() {
               ? 'Coche au moins 2 joueurs.'
               : `${sizes.length} équipe${sizes.length > 1 ? 's' : ''} : ${sizes.join(' · ')} joueurs`}
           </p>
-        </section>
-
-        <section class="card">
           <Toggle
-            label="Éviter les mêmes équipes que la dernière fois"
+            label="Pas les mêmes équipes que la dernière fois"
             checked={prefs.avoidRepeat}
             onChange={(v) => setPrefs({ ...prefs, avoidRepeat: v })}
           />
           <Toggle
             label="Équilibrer selon le niveau"
-            hint="Donne un niveau de 1 à 5 à chacun, le tirage reste aléatoire mais évite les équipes trop fortes."
+            hint={prefs.balance ? 'Règle les niveaux (1 à 5) via « Niveaux / supprimer ».' : undefined}
             checked={prefs.balance}
             onChange={(v) => setPrefs({ ...prefs, balance: v })}
           />
