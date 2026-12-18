@@ -1774,3 +1774,114 @@ dialog.info .btn-primary {
 .game .topbar-right {
   gap: 4px;
 }
+
+/* ------------------------------------------------------------ Partie compacte : tout tient sans défiler */
+.game-main {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 6px;
+}
+.board {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.col-head {
+  padding: 3px 2px 4px;
+  margin: 0 2px 4px;
+  border-top-width: 4px;
+}
+.col-score {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+.col-players {
+  font-size: 0.72rem;
+  line-height: 1.15;
+}
+.num-cell,
+.mark-cell {
+  min-height: 0;
+}
+.num-cell {
+  font-size: 1.25rem;
+}
+.mark-cell svg {
+  width: auto;
+  height: min(28px, 80%);
+}
+.x01-board {
+  align-content: start;
+}
+.x01-col {
+  padding: 6px 6px 8px;
+  gap: 2px;
+}
+.x01-score {
+  font-size: clamp(2rem, 10vw, 3.2rem);
+}
+.x01-players {
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+.x01-players li {
+  padding: 1px 4px;
+}
+.turnbar {
+  min-height: 0;
+  padding: 5px 10px;
+  gap: 0 10px;
+  border-top-width: 3px;
+}
+.turn-player {
+  font-size: 1.3rem;
+}
+.turn-avg {
+  font-size: 0.75rem;
+}
+.turn-info {
+  font-size: 0.78rem;
+  min-height: 0;
+}
+.slot {
+  width: 44px;
+  height: 30px;
+  font-size: 0.95rem;
+}
+.keypad {
+  gap: 5px;
+  padding: 6px 6px calc(6px + var(--safe-b));
+}
+.mods {
+  grid-template-columns: 1.3fr 1.3fr 1fr 1fr 0.8fr;
+  gap: 5px;
+}
+.key.mod,
+.key.act {
+  min-height: 40px;
+  font-size: 0.92rem;
+}
+.nums {
+  gap: 5px;
+}
+.key.num {
+  min-height: 44px;
+  font-size: 1.05rem;
+  padding: 0;
+}
+.keypad-cricket .key.num {
+  min-height: 54px;
+  font-size: 1.6rem;
+}
+@media (max-height: 700px) {
+  .key.num {
+    min-height: 38px;
+  }
+  .keypad-cricket .key.num {
+    min-height: 46px;
+  }
+  .col-score {
+    font-size: 1.4rem;
+  }
+}

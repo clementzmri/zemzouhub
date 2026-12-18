@@ -23,13 +23,23 @@ function toRow(p: Player, deleted = false, at = p.updatedAt ?? now()): Row {
   return { id: p.id, name: p.name, level: p.level, deleted, updated_at: new Date(at).toISOString() };
 }
 
+export interface SyncStatus {
+  ok: boolean;
+  msg: string;
+  at: number;
+}
+function status(ok: boolean, msg: string) {
+  write<SyncStatus>('rosterStatus', { ok, msg, at: Date.now() });
+}
+
 async function push(rows: Row[]) {
   if (!rows.length) return;
   try {
     const sb = await client();
-    await sb.from('players').upsert(rows);
-  } catch {
-    /* hors ligne : la prochaine synchro renverra tout */
+    const { error } = await sb.from('players').upsert(rows);
+    if (error) status(false, `Envoi refusé : ${error.message}`);
+  } catch (e) {
+    status(false, `Hors ligne (${String(e)})`);
   }
 }
 
@@ -109,14 +119,18 @@ export async function syncRoster() {
   try {
     const sb = await client();
     const { data, error } = await sb.from('players').select('id,name,level,deleted,updated_at');
-    if (error || !data) return;
+    if (error || !data) {
+      status(false, `Lecture refusée : ${error?.message ?? 'réponse vide'}`);
+      return;
+    }
     const res = mergeRosters(local(), tombs(), data as Row[]);
     const before = JSON.stringify(local());
     if (JSON.stringify(res.players) !== before) write(K.players, res.players);
     write(K.tombstones, res.tomb);
+    status(true, `${res.players.length} zays dans la liste commune`);
     await push(res.toPush);
-  } catch {
-    /* hors ligne */
+  } catch (e) {
+    status(false, `Hors ligne (${String(e)})`);
   } finally {
     syncing = false;
   }

@@ -142,9 +142,7 @@ function InfoDialog({ onClose }: { onClose: () => void }) {
   return (
     <dialog ref={ref} class="info" onClose={onClose} aria-labelledby="info-title">
       <h2 id="info-title">Le Zemzou’Hub</h2>
-      <p>Appli développée par Zemzou, pour les zays.</p>
-      <p>Désolé s’il reste quelques petits bugs, c’est fait maison !</p>
-      <p>Si vous avez des idées pour l’améliorer, dites-le-moi.</p>
+      <p>Application développée par Zemzou, dsl si y’a des petits bugs, c’est fait maison les tontons. D’ailleurs, si vous avez des idées d’amélioration/fonctionnalités, dites-moi !</p>
       <button class="btn btn-primary" onClick={() => ref.current?.close()}>Compris</button>
       <button class="icon-btn info-close" aria-label="Fermer" onClick={() => ref.current?.close()}>
         <IconX />

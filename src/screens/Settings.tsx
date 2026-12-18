@@ -1,4 +1,5 @@
 import { Header, ConfirmButton } from '../app';
+import { syncRoster, SyncStatus } from '../lib/roster';
 import { useStored, K, DEFAULTS, write } from '../lib/store';
 
 export function SettingsScreen() {
@@ -20,6 +21,7 @@ export function SettingsScreen() {
           </label>
           <p class="hint">Pas de compte, pas de mot de passe : ton pseudo et tes données restent sur ce téléphone.</p>
         </section>
+        <SyncInfo />
         <section class="card">
           <Toggle label="Annonce vocale des scores" hint="« Cent quarante ! », « Bust », le nom du joueur suivant…" checked={s.voice} onChange={(v) => set({ voice: v })} />
           <Toggle label="Vibration à chaque fléchette" hint="Sur les téléphones qui le permettent." checked={s.haptics} onChange={(v) => set({ haptics: v })} />
@@ -46,5 +48,18 @@ export function Toggle({ label, hint, checked, onChange }: { label: string; hint
       </span>
       <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
     </label>
+  );
+}
+
+function SyncInfo() {
+  const [st] = useStored<SyncStatus | null>('rosterStatus', null);
+  return (
+    <section class="card">
+      <h2 class="h2">Liste commune des zays</h2>
+      <p class="hint" role="status">
+        {!st ? 'Pas encore synchronisée.' : `${st.ok ? 'OK' : 'Problème'} : ${st.msg} (${new Date(st.at).toLocaleTimeString('fr-FR')})`}
+      </p>
+      <button class="btn btn-ghost btn-sm" onClick={() => syncRoster()}>Synchroniser maintenant</button>
+    </section>
   );
 }

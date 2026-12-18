@@ -20,9 +20,10 @@ interface DartsPrefs {
   doubleOut: boolean;
   doubleIn: boolean;
   source: TeamSource;
+  rounds: number;
 }
 
-/** Toutes les parties sont limitées à 20 tours. */
+/** Nombre de tours par défaut. */
 export const MAX_ROUNDS = 20;
 
 const DEFAULT_PREFS: DartsPrefs = {
@@ -31,6 +32,7 @@ const DEFAULT_PREFS: DartsPrefs = {
   doubleOut: true,
   doubleIn: false,
   source: 'solo',
+  rounds: MAX_ROUNDS,
 };
 
 const MODES: { id: Mode; label: string }[] = [
@@ -58,9 +60,9 @@ export function shortModeLabel(c: GameConfig): string {
 export function buildConfig(p: DartsPrefs): GameConfig {
   if (p.mode === 'cricket' || p.mode === 'cutthroat' || p.mode === 'noscore') {
     const variant = p.mode === 'cricket' ? 'standard' : p.mode;
-    return { kind: 'cricket', variant, targets: p.targets.length ? p.targets : DEFAULT_CRICKET_TARGETS, maxRounds: MAX_ROUNDS };
+    return { kind: 'cricket', variant, targets: p.targets.length ? p.targets : DEFAULT_CRICKET_TARGETS, maxRounds: p.rounds ?? MAX_ROUNDS };
   }
-  return { kind: 'x01', start: Number(p.mode), doubleOut: p.doubleOut, doubleIn: p.doubleIn, maxRounds: MAX_ROUNDS };
+  return { kind: 'x01', start: Number(p.mode), doubleOut: p.doubleOut, doubleIn: p.doubleIn, maxRounds: p.rounds ?? MAX_ROUNDS };
 }
 
 /** Le nom affiché d'une équipe dans une partie = ses joueurs. */
@@ -159,7 +161,7 @@ export function DartsSetup() {
               <Toggle label="Commencer sur une double (double in)" checked={prefs.doubleIn} onChange={(v) => set({ doubleIn: v })} />
             </>
           )}
-          <p class="hint">Partie limitée à {MAX_ROUNDS} tours.</p>
+          <Stepper label={prefs.rounds === 0 ? 'tours (illimité)' : 'tours'} value={prefs.rounds} min={0} max={50} onChange={(v) => set({ rounds: v })} />
         </section>
 
         <RosterPicker title="Qui joue ?" />

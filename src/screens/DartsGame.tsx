@@ -231,7 +231,7 @@ function CricketBoard({ game, config, state }: { game: Game; config: CricketConf
   const curTeam = state.current?.team ?? -1;
 
   return (
-    <div class="board" style={{ gridTemplateColumns: cols }} role="table" aria-label="Tableau du cricket">
+    <div class="board" style={{ gridTemplateColumns: cols, gridTemplateRows: `auto repeat(${config.targets.length}, minmax(26px, 1fr))`, minWidth: n > 4 ? `${3 + n * 4.6}rem` : undefined }} role="table" aria-label="Tableau du cricket">
       <div role="row" class="board-row board-head">
         {order.map((c) => (c === -1 ? <div role="columnheader" class="num-head">#</div> : <div role="columnheader"><TeamHead game={game} state={state} i={c} /></div>))}
       </div>
@@ -344,6 +344,13 @@ function TurnBar({ game, state, flash }: { game: Game; state: GameState; flash: 
   );
 }
 
+function kcols(n: number, cricket: boolean) {
+  if (!cricket) return 7;
+  if (n <= 4) return n;
+  if (n <= 8) return Math.ceil(n / 2);
+  return 7;
+}
+
 function Keypad({
   game,
   mult,
@@ -371,8 +378,13 @@ function Keypad({
       <div class="mods">
         <button class="key mod" aria-pressed={mult === 2} onClick={() => setMult(mult === 2 ? 1 : 2)}>Double</button>
         <button class="key mod" aria-pressed={mult === 3} onClick={() => setMult(mult === 3 ? 1 : 3)}>Triple</button>
+        <button class="key act" onClick={() => onDart({ seg: MISS, mult: 1 })}>Raté</button>
+        <button class="key act" onClick={onEndVisit} aria-label="Fin de volée">Fin</button>
+        <button class="key act" onClick={onUndo} disabled={!canUndo} aria-label="Annuler la dernière fléchette">
+          <IconUndo size={20} />
+        </button>
       </div>
-      <div class="nums" style={{ '--kcols': cricket ? Math.min(4, Math.max(3, Math.ceil((nums.length + (hasBull ? 1 : 0)) / 2))) : 5 }}>
+      <div class="nums" style={{ '--kcols': kcols(nums.length + (hasBull ? 1 : 0), cricket) }}>
         {nums.map((n) => (
           <button class="key num" onClick={() => press(n)} aria-label={(mult === 3 ? 'Triple ' : mult === 2 ? 'Double ' : '') + n}>
             {mult > 1 && <small>{mult === 3 ? 'T' : 'D'}</small>}
@@ -392,13 +404,6 @@ function Keypad({
             )}
           </button>
         )}
-      </div>
-      <div class="actions">
-        <button class="key act" onClick={() => onDart({ seg: MISS, mult: 1 })}>Raté</button>
-        <button class="key act" onClick={onEndVisit}>Fin de volée</button>
-        <button class="key act" onClick={onUndo} disabled={!canUndo} aria-label="Annuler la dernière fléchette">
-          <IconUndo size={20} /> Annuler
-        </button>
       </div>
     </div>
   );
