@@ -1885,3 +1885,55 @@ dialog.info .btn-primary {
     font-size: 1.4rem;
   }
 }
+
+.turn-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.prev-visit {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.prev-name {
+  color: var(--text);
+  font-weight: 700;
+}
+.finish {
+  white-space: nowrap;
+}
+.visit-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  max-height: 55dvh;
+  overflow: auto;
+}
+.visit-list li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0 6px 10px;
+  border-left: 4px solid var(--team);
+  border-bottom: 1px solid var(--border);
+}
+.visit-head {
+  display: flex;
+  justify-content: space-between;
+}
+.visit-head small {
+  color: var(--muted);
+}
+.visit-darts {
+  font-variant-numeric: tabular-nums;
+}

@@ -17,6 +17,7 @@ import {
   X01Config,
   missesToEndVisit,
   PlayerStats,
+  Visit,
 } from '../lib/darts';
 import { uid } from '../lib/random';
 import { CricketMark, IconUndo, IconTrophy, IconChart, IconX } from '../icons';
@@ -316,7 +317,9 @@ export function endGame() {
 }
 
 function TurnBar({ game, state, flash }: { game: Game; state: GameState; flash: string | null }) {
+  const [open, setOpen] = useState(false);
   const cur = state.current;
+  const prev = state.visits.at(-1);
   if (!cur) return <div class="turnbar" aria-live="polite">{flash}</div>;
   const team = game.teams[cur.team];
   const slots = [0, 1, 2].map((i) => cur.dartsThrown[i]);
@@ -338,9 +341,53 @@ function TurnBar({ game, state, flash }: { game: Game; state: GameState; flash: 
         ))}
       </div>
       <div class="turn-info" aria-live="polite">
-        {finish ? <span class="finish">Finish : {finish}</span> : flash ? <span class="flash">{flash}</span> : null}
+        {prev ? (
+          <button class="prev-visit" onClick={() => setOpen(true)} aria-label="Voir les dernières volées">
+            <span class="prev-name">{prev.player}</span> {visitText(game, prev)}
+          </button>
+        ) : (
+          <span />
+        )}
+        {finish && <span class="finish">Finish : {finish}</span>}
       </div>
+      {open && <VisitsDialog game={game} state={state} onClose={() => setOpen(false)} />}
     </div>
+  );
+}
+
+function visitText(game: Game, v: Visit): string {
+  const darts = v.darts.map(dartLabel).join(' · ');
+  if (game.config.kind === 'x01') return `${darts} → ${v.bust ? 'bust' : v.value + ' pts'}`;
+  return `${darts} → ${v.value} touche${v.value > 1 ? 's' : ''}`;
+}
+
+/** Les dernières volées, pour vérifier une saisie (et l'annuler si besoin). */
+function VisitsDialog({ game, state, onClose }: { game: Game; state: GameState; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  const last = state.visits.slice(-12).reverse();
+  return (
+    <dialog ref={ref} class="info visits" onClose={onClose} aria-labelledby="visits-title">
+      <h2 id="visits-title">Dernières volées</h2>
+      <ol class="visit-list">
+        {last.map((v) => (
+          <li style={{ ...teamVars(game.teams[v.team].color) }}>
+            <span class="visit-head">
+              <strong>{v.player}</strong>
+              <small>tour {v.round + 1}</small>
+            </span>
+            <span class="visit-darts">{visitText(game, v)}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="hint">Une erreur ? Utilise Annuler pour revenir fléchette par fléchette.</p>
+      <button class="btn btn-primary" onClick={() => ref.current?.close()}>Fermer</button>
+      <button class="icon-btn info-close" aria-label="Fermer" onClick={() => ref.current?.close()}>
+        <IconX />
+      </button>
+    </dialog>
   );
 }
 
