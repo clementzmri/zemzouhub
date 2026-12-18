@@ -109,7 +109,6 @@ export function DartsSetup() {
   const running = current && replay(current).winner === null;
 
   const start = () => {
-    if (running && !confirm('Une partie est en cours. La remplacer ?')) return;
     const game: Game = { id: uid(), createdAt: Date.now(), config: buildConfig(prefs), teams, darts: [] };
     write(K.game, game);
     go('partie');
@@ -243,7 +242,7 @@ export function DartsSetup() {
       </main>
       <div class="dock">
         <button class="btn btn-primary btn-xl" disabled={teams.length < 1 || (isCricket && prefs.targets.length === 0)} onClick={start}>
-          <IconPlay /> Lancer la partie
+          <IconPlay /> {running ? 'Remplacer la partie en cours' : 'Lancer la partie'}
         </button>
       </div>
     </>

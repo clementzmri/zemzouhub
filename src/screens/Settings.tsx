@@ -1,4 +1,4 @@
-import { Header } from '../app';
+import { Header, ConfirmButton } from '../app';
 import { useStored, K, DEFAULTS, write } from '../lib/store';
 
 export function SettingsScreen() {
@@ -6,7 +6,6 @@ export function SettingsScreen() {
   const set = (patch: Partial<typeof s>) => setS({ ...s, ...patch });
 
   const reset = () => {
-    if (!confirm('Effacer toutes les données de cette appli sur ce téléphone ?')) return;
     for (const key of Object.values(K)) write(key, null);
   };
 
@@ -32,7 +31,7 @@ export function SettingsScreen() {
             iPhone : ouvre l’appli dans Safari, touche le bouton Partager puis « Sur l’écran d’accueil ». Android : menu ⋮ de Chrome puis « Installer l’application ».
           </p>
         </section>
-        <button class="btn btn-danger" onClick={reset}>Tout effacer sur ce téléphone</button>
+        <ConfirmButton class="btn btn-danger" label="Tout effacer sur ce téléphone" confirmLabel="Appuie encore pour tout effacer" onConfirm={reset} />
       </main>
     </>
   );

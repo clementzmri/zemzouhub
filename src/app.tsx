@@ -11,7 +11,8 @@ import { IconBack } from './icons';
 export type Route = '' | 'tirage' | 'flechettes' | 'partie' | 'reglages' | 'historique';
 
 export function go(route: Route) {
-  location.hash = route ? '#/' + route : '#/';
+  location.hash = route ? '#' + route : '';
+  if (!route) window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
 function currentRoute(): Route {
@@ -43,6 +44,30 @@ export function App() {
     default:
       return <Home />;
   }
+}
+
+/** Bouton qui demande un second appui avant une action destructive. */
+export function ConfirmButton({ label, confirmLabel, onConfirm, class: cls }: { label: string; confirmLabel: string; onConfirm: () => void; class?: string }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  return (
+    <button
+      class={cls}
+      aria-live="polite"
+      onClick={() => {
+        if (armed) {
+          setArmed(false);
+          onConfirm();
+        } else setArmed(true);
+      }}
+    >
+      {armed ? confirmLabel : label}
+    </button>
+  );
 }
 
 /** En-tête commun avec retour. */

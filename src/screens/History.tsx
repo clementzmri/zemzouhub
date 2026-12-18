@@ -1,4 +1,4 @@
-import { Header } from '../app';
+import { Header, ConfirmButton } from '../app';
 import { useStored, K, DEFAULTS } from '../lib/store';
 import { replay } from '../lib/darts';
 import { modeLabel } from './DartsSetup';
@@ -98,7 +98,7 @@ export function History() {
                 </li>
               ))}
             </ul>
-            <button class="btn btn-ghost btn-sm" onClick={() => confirm('Effacer l’historique ?') && setHistory([])}>Effacer l’historique</button>
+            <ConfirmButton class="btn btn-ghost btn-sm" label="Effacer l’historique" confirmLabel="Appuie encore pour effacer" onConfirm={() => setHistory([])} />
           </section>
         )}
       </main>
