@@ -1937,3 +1937,19 @@ dialog.info .btn-primary {
 .visit-darts {
   font-variant-numeric: tabular-nums;
 }
+
+/* Historique commun */
+.btn-xs {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.sync-line {
+  font-size: 0.8rem;
+  margin: 0 0 8px;
+}
+.sync-bad {
+  color: var(--accent-text);
+}

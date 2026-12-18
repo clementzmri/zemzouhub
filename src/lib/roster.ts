@@ -6,6 +6,7 @@ import { K, read, write } from './store';
 import type { Player } from './teams';
 import { uid } from './random';
 import { client } from './live';
+import { syncHistory } from './sharedHistory';
 
 interface Row {
   id: string;
@@ -138,10 +139,14 @@ export async function syncRoster() {
 
 /** Synchro au démarrage, au retour dans l'appli et toutes les 30 secondes. */
 export function startRosterSync() {
-  syncRoster();
-  const onVis = () => document.visibilityState === 'visible' && syncRoster();
+  const all = () => {
+    syncRoster();
+    syncHistory();
+  };
+  all();
+  const onVis = () => document.visibilityState === 'visible' && all();
   document.addEventListener('visibilitychange', onVis);
-  const t = setInterval(() => document.visibilityState === 'visible' && syncRoster(), 30000);
+  const t = setInterval(() => document.visibilityState === 'visible' && all(), 30000);
   return () => {
     document.removeEventListener('visibilitychange', onVis);
     clearInterval(t);

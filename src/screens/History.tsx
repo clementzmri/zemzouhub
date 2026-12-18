@@ -1,5 +1,7 @@
+import { useEffect } from 'preact/hooks';
 import { Header, ConfirmButton } from '../app';
 import { useStored, K, DEFAULTS } from '../lib/store';
+import { syncHistory, deleteGame, HistoryStatus } from '../lib/sharedHistory';
 import { replay } from '../lib/darts';
 import { modeLabel } from './DartsSetup';
 
@@ -15,7 +17,11 @@ interface Agg {
 }
 
 export function History() {
-  const [history, setHistory] = useStored(K.history, DEFAULTS.history);
+  const [history] = useStored(K.history, DEFAULTS.history);
+  const [sync] = useStored<HistoryStatus | null>('historyStatus', null);
+  useEffect(() => {
+    syncHistory();
+  }, []);
   const agg = new Map<string, Agg>();
   const rows = history.map((g) => {
     const s = replay(g);
@@ -52,6 +58,9 @@ export function History() {
     <>
       <Header title="Historique" />
       <main class="page">
+        <p class={`hint sync-line ${sync && !sync.ok ? 'sync-bad' : ''}`}>
+          {sync ? (sync.ok ? 'Historique commun à tous les zays' : `Historique commun indisponible : ${sync.msg}`) : 'Synchronisation de l’historique commun…'}
+        </p>
         {!history.length && <p class="hint">Les parties terminées apparaîtront ici, avec les statistiques de chacun.</p>}
         {leaderboard.length > 0 && (
           <section class="card">
@@ -95,10 +104,10 @@ export function History() {
                       {modeLabel(g.config)} · {g.teams.length} {g.teams.length > 1 ? 'équipes' : 'équipe'} · {fmtDate(g.finishedAt ?? g.createdAt)}
                     </small>
                   </span>
+                  <ConfirmButton class="btn btn-ghost btn-xs" label="Suppr." confirmLabel="Sûr ?" onConfirm={() => deleteGame(g.id)} />
                 </li>
               ))}
             </ul>
-            <ConfirmButton class="btn btn-ghost btn-sm" label="Effacer l’historique" confirmLabel="Appuie encore pour effacer" onConfirm={() => setHistory([])} />
           </section>
         )}
       </main>

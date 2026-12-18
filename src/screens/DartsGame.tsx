@@ -2,6 +2,7 @@ import { teamVars } from '../lib/teams';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Header, go, ConfirmButton } from '../app';
 import { useStored, K, DEFAULTS, write, read } from '../lib/store';
+import { saveGame, deleteGame } from '../lib/sharedHistory';
 import {
   Game,
   GameState,
@@ -162,12 +163,10 @@ function announce(before: GameState, after: GameState, game: Game, voice: boolea
 }
 
 function saveToHistory(g: Game) {
-  const h = read<Game[]>(K.history, []);
-  write(K.history, [g, ...h.filter((x) => x.id !== g.id)].slice(0, 100));
+  saveGame(g);
 }
 function removeFromHistory(id: string) {
-  const h = read<Game[]>(K.history, []);
-  if (h.some((x) => x.id === id)) write(K.history, h.filter((x) => x.id !== id));
+  if (read<Game[]>(K.history, []).some((x) => x.id === id)) deleteGame(id);
 }
 
 function useWakeLock(on: boolean) {
