@@ -24,7 +24,7 @@
   --r-lg: 6px;
   --r-xl: 10px;
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-t: calc(env(safe-area-inset-top, 0px) + 12px);
   color-scheme: dark;
 }
 
