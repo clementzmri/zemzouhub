@@ -1,8 +1,9 @@
+import { useState } from 'preact/hooks';
 import { go } from '../app';
 import { useStored, K, DEFAULTS } from '../lib/store';
 import { replay } from '../lib/darts';
 import { IconShuffle, IconTarget, IconSettings, IconPlay, IconChart, IconUsers } from '../icons';
-import { useLiveStatus } from '../lib/live';
+import { useLiveStatus, joinRoom } from '../lib/live';
 import { modeLabel } from './DartsSetup';
 
 export function Home() {
@@ -10,6 +11,9 @@ export function Home() {
   const [settings] = useStored(K.settings, DEFAULTS.settings);
   const [players] = useStored(K.players, DEFAULTS.players);
   const [lastDraw] = useStored(K.lastDraw, DEFAULTS.lastDraw);
+  const [, setSettings] = useStored(K.settings, DEFAULTS.settings);
+  const [room] = useStored<{ code: string } | null>(K.live, null);
+  const [pseudoDraft, setPseudoDraft] = useState('');
   const live = useLiveStatus();
   const state = game ? replay(game) : null;
   const running = game && state && state.winner === null;
@@ -31,6 +35,50 @@ export function Home() {
           <IconSettings />
         </button>
       </header>
+
+      {settings.pseudo ? (
+        live.lobby.length > 0 && (
+          <section class="lobby" aria-label="Parties en direct">
+            <h2 class="h2">
+              <span class="live-dot on" aria-hidden="true" /> En direct maintenant
+            </h2>
+            <ul>
+              {live.lobby.map((g) => {
+                const mine = room?.code === g.code;
+                return (
+                  <li>
+                    <span class="lobby-text">
+                      <strong>{g.label}</strong>
+                      <small>
+                        {g.players.join(', ')}
+                      </small>
+                    </span>
+                    {mine ? (
+                      <button class="btn btn-ghost btn-sm" onClick={() => go('partie')}>Tu y es</button>
+                    ) : (
+                      <button class="btn btn-primary btn-sm" onClick={() => joinRoom(g.code, g.label)}>Rejoindre</button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )
+      ) : (
+        <form
+          class="pseudo-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (pseudoDraft.trim()) setSettings({ ...settings, pseudo: pseudoDraft.trim() });
+          }}
+        >
+          <label for="pseudo">Ton pseudo, pour voir et rejoindre les parties en direct</label>
+          <div class="add-row">
+            <input id="pseudo" value={pseudoDraft} maxLength={24} placeholder="ex. Zemzou" onInput={(e) => setPseudoDraft(e.currentTarget.value)} />
+            <button class="btn btn-primary" disabled={!pseudoDraft.trim()}>OK</button>
+          </div>
+        </form>
+      )}
 
       {running && (
         <button class="resume" onClick={() => go('partie')}>
@@ -63,8 +111,8 @@ export function Home() {
       <button class="live-row" onClick={() => go('direct')}>
         <IconUsers size={22} />
         <span>
-          <strong>Jouer en direct</strong>
-          <small>{live.status !== 'off' ? `Salle active · ${live.peers.length} connecté${live.peers.length > 1 ? 's' : ''}` : 'La partie sur tous les téléphones, avec ton pseudo'}</small>
+          <strong>Salle privée par code</strong>
+          <small>{live.status !== 'off' ? `Salle active · ${live.peers.length} connecté${live.peers.length > 1 ? 's' : ''}` : 'Inviter avec un code ou un lien'}</small>
         </span>
       </button>
 

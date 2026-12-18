@@ -8,6 +8,7 @@ import { uid, shuffle } from '../lib/random';
 import { IconPlay, IconShuffle, IconBack, IconX, IconCheck } from '../icons';
 import { Stepper } from './Draw';
 import { Toggle } from './Settings';
+import { goOnline } from '../lib/live';
 
 type Mode = 'cricket' | 'cutthroat' | 'noscore' | '501' | '301' | '701';
 
@@ -82,6 +83,8 @@ export function DartsSetup() {
   };
   const [teams, setTeams] = useState<GameTeam[]>(() => (initialSource === 'draw' ? teamsFromDraw() : teamsSolo()));
   const [guest, setGuest] = useState('');
+  const [settings] = useStored(K.settings, DEFAULTS.settings);
+  const [online, setOnline] = useState(true);
 
   const switchSource = (s: 'draw' | 'solo') => {
     setSource(s);
@@ -112,6 +115,8 @@ export function DartsSetup() {
   const start = () => {
     const game: Game = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), config: buildConfig(prefs), teams, darts: [] };
     write(K.game, game);
+    if (online && settings.pseudo) goOnline(`${modeLabel(game.config)} · ${teams.map((t) => t.name).join(' vs ')}`);
+    else if (!online) write(K.live, null);
     go('partie');
   };
 
@@ -242,6 +247,11 @@ export function DartsSetup() {
         </section>
       </main>
       <div class="dock">
+        {settings.pseudo ? (
+          <div class="dock-toggle">
+            <Toggle label="Partie en ligne (visible par les zays)" checked={online} onChange={setOnline} />
+          </div>
+        ) : null}
         <button class="btn btn-primary btn-xl" disabled={teams.length < 1 || (isCricket && prefs.targets.length === 0)} onClick={start}>
           <IconPlay /> {running ? 'Remplacer la partie en cours' : 'Lancer la partie'}
         </button>

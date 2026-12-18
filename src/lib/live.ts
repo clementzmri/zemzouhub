@@ -15,6 +15,17 @@ const SUPABASE_KEY = 'sb_publishable_hjXJ3CF_CB3N8L53cSs9CQ_a2SQrnEl';
 
 export interface LiveRoom {
   code: string;
+  /** Description affichée dans le salon (« Cricket cut-throat · Les Bulls vs Les Fûts »). */
+  label?: string;
+  /** Vrai quand on vient de rejoindre : on ouvre la partie dès qu'elle arrive. */
+  pending?: boolean;
+}
+/** Une partie en ligne visible dans le salon. */
+export interface LobbyGame {
+  code: string;
+  label: string;
+  host: string;
+  players: string[];
 }
 export interface Peer {
   id: string;
@@ -56,6 +67,7 @@ function client() {
 // État partagé avec l'interface (un seul canal à la fois pour toute l'appli).
 let status: LiveStatus = 'off';
 let peers: Peer[] = [];
+let lobby: LobbyGame[] = [];
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((f) => f());
 
@@ -68,7 +80,7 @@ export function useLiveStatus() {
       listeners.delete(f);
     };
   }, []);
-  return { status, peers };
+  return { status, peers, lobby };
 }
 
 /** À monter une seule fois (dans App) : maintient la connexion tant qu'une salle est active. */
@@ -117,6 +129,11 @@ export function useLiveSync() {
             if (isNewer(g, local)) {
               lastSent = g.updatedAt ?? g.createdAt; // pas d'écho
               write(K.game, g);
+              const r = read<LiveRoom | null>(K.live, null);
+              if (r?.pending) {
+                write(K.live, { ...r, pending: false });
+                location.hash = '#partie';
+              }
             } else if (local && (local.updatedAt ?? 0) > (g.updatedAt ?? 0)) {
               sendGame(local); // on a plus récent : on le renvoie
             }
@@ -153,6 +170,52 @@ export function useLiveSync() {
       emit();
     };
   }, [code, pseudo]);
+
+  // Salon commun : chaque téléphone y annonce sa partie en ligne, tout le monde voit la liste.
+  const label = room?.label ?? '';
+  useEffect(() => {
+    if (!settings.pseudo) return;
+    let ch: RealtimeChannel | null = null;
+    let closed = false;
+    const me = deviceId();
+    client()
+      .then((sb) => {
+        if (closed) return;
+        ch = sb.channel('zemzouhub:salon', { config: { presence: { key: me } } });
+        ch.on('presence', { event: 'sync' }, () => {
+          const st = ch!.presenceState<{ pseudo: string; room?: string; label?: string }>();
+          const byRoom = new Map<string, LobbyGame>();
+          for (const metas of Object.values(st)) {
+            const m = metas[0];
+            if (!m?.room) continue;
+            const g = byRoom.get(m.room) ?? { code: m.room, label: m.label || 'Partie', host: m.pseudo, players: [] };
+            g.players.push(m.pseudo);
+            if (m.label && !g.label) g.label = m.label;
+            byRoom.set(m.room, g);
+          }
+          lobby = [...byRoom.values()];
+          emit();
+        }).subscribe((s) => {
+          if (s === 'SUBSCRIBED') ch!.track({ pseudo, room: code ?? undefined, label: label || undefined });
+        });
+      })
+      .catch(() => {});
+    return () => {
+      closed = true;
+      ch?.unsubscribe();
+      lobby = [];
+      emit();
+    };
+  }, [settings.pseudo, code, label]);
+}
+
+/** Met la partie courante en ligne (nouvelle salle) pour qu'elle apparaisse chez les zays. */
+export function goOnline(label: string) {
+  const r = read<LiveRoom | null>(K.live, null);
+  write(K.live, { code: r?.code ?? newRoomCode(), label });
+}
+export function joinRoom(code: string, label?: string) {
+  write(K.live, { code, label, pending: true });
 }
 
 export function shareLink(code: string): string {

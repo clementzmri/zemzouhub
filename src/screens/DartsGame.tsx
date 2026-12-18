@@ -21,6 +21,7 @@ import {
 import { uid } from '../lib/random';
 import { CricketMark, IconUndo, IconTrophy, IconChart, IconX } from '../icons';
 import { modeLabel } from './DartsSetup';
+import { useLiveStatus, goOnline } from '../lib/live';
 
 function say(text: string) {
   try {
@@ -40,6 +41,7 @@ export function DartsGame() {
   const [settings] = useStored(K.settings, DEFAULTS.settings);
   const [mult, setMult] = useState<Mult>(1);
   const [showStats, setShowStats] = useState(false);
+  const live = useLiveStatus();
   const [flash, setFlash] = useState<string | null>(null);
 
   useWakeLock(!!game && settings.keepAwake);
@@ -100,6 +102,11 @@ export function DartsGame() {
         title={modeLabel(game.config)}
         right={
           <>
+            {live.status === 'off' && settings.pseudo && (
+              <button class="btn btn-ghost btn-sm" onClick={() => goOnline(`${modeLabel(game.config)} · ${game.teams.map((t) => t.name).join(' vs ')}`)}>
+                Mettre en ligne
+              </button>
+            )}
             <span class="round-pill">Tour {round}{game.config.maxRounds ? `/${game.config.maxRounds}` : ''}</span>
             <button class="icon-btn" aria-label="Statistiques" aria-pressed={showStats} onClick={() => setShowStats(!showStats)}>
               <IconChart />
