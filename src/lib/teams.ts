@@ -137,7 +137,22 @@ export function pickOne<T>(items: T[], rng: Rng = defaultRng): T | undefined {
   return items.length ? pick(items, rng) : undefined;
 }
 
-export const TEAM_COLORS = ['#C2410C', '#0F766E', '#1D4ED8', '#A16207', '#BE123C', '#15803D', '#0E7490', '#57534E'];
+export const TEAM_COLORS = ['#E63946', '#F4EAD5', '#F2B134', '#5BC0EB', '#F08A4B', '#A7D676', '#F28AB2', '#9AD1D4'];
+
+/** Couleur de texte lisible sur la couleur d'équipe (crème ou vert feutre). */
+export function inkOn(hex: string): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  return L > 0.18 ? '#0C2A1F' : '#FFF8EC';
+}
+
+export function teamVars(color: string): Record<string, string> {
+  return { '--team': color, '--team-ink': inkOn(color) };
+}
 
 // [nom, genre] puis adjectifs [masculin, féminin] pour accorder correctement.
 const NAME_A: [string, 'm' | 'f'][] = [

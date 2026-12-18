@@ -1,41 +1,31 @@
 /* zemzou’hub — thème clair/sombre automatique selon le téléphone. */
 :root {
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --raised: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --muted: #475569;
-  --primary: #0f766e;
-  --primary-text: #ffffff;
-  --accent-text: #0f766e;
-  --double: #b45309;
-  --triple: #be123c;
-  --danger: #b91c1c;
-  --warn-bg: #fef3c7;
-  --warn-text: #78350f;
-  --display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
-  --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 20px;
+  --bg: #123b2c;
+  --card: #0c2a1f;
+  --raised: #1a4a38;
+  --border: #2c5a48;
+  --text: #f4ead5;
+  --muted: #c9bfa6;
+  --primary: #c8102e;
+  --primary-hover: #a50d26;
+  --primary-text: #fff8ec;
+  --cream: #f4ead5;
+  --accent-text: #f2b134;
+  --double: #f2b134;
+  --double-ink: #0c2a1f;
+  --triple: #c8102e;
+  --danger: #ff8a8a;
+  --warn-bg: #3b2a0b;
+  --warn-text: #fde68a;
+  --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-xl: 10px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1215;
-    --card: #131c20;
-    --raised: #1b262b;
-    --border: #2a383f;
-    --text: #e8eef0;
-    --muted: #a3b3ba;
-    --accent-text: #5eead4;
-    --warn-bg: #3b2a0b;
-    --warn-text: #fde68a;
-  }
+  color-scheme: dark;
 }
 
 * {
@@ -161,7 +151,7 @@ h2,
   color: var(--primary-text);
 }
 .btn-primary:hover:not(:disabled) {
-  background: #115e59;
+  background: var(--primary-hover);
 }
 .btn-ghost {
   background: var(--card);
@@ -264,7 +254,7 @@ h2,
   padding: 0 6px;
   border-radius: 999px;
   background: var(--primary);
-  color: #fff;
+  color: var(--primary-text);
   font-size: 0.75rem;
 }
 .warning {
@@ -469,17 +459,18 @@ select:focus-visible {
   text-align: left;
   border-radius: var(--r-lg);
   border: 0;
-  color: #fff;
+  color: var(--primary-text);
   transition: box-shadow 150ms;
 }
 .tile:hover {
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
 }
 .tile-draw {
-  background: #0f766e;
+  background: var(--cream);
+  color: #123b2c;
 }
 .tile-darts {
-  background: #9a3412;
+  background: var(--primary);
   min-height: 190px;
 }
 .tile-title {
@@ -516,7 +507,7 @@ select:focus-visible {
   height: 40px;
   border-radius: 50%;
   background: var(--primary);
-  color: #fff;
+  color: var(--primary-text);
   flex: none;
 }
 .link-row {
@@ -604,7 +595,7 @@ select:focus-visible {
 .person.on .check {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--primary-text);
 }
 .person-name {
   font-weight: 600;
@@ -702,7 +693,7 @@ select:focus-visible {
   gap: 10px;
   padding: 12px 14px;
   background: var(--team);
-  color: #fff;
+  color: var(--team-ink, #fff);
 }
 .team-num {
   display: grid;
@@ -803,7 +794,7 @@ select:focus-visible {
 .target-toggle[aria-pressed='true'] {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--primary-text);
 }
 .setup-teams {
   list-style: none;
@@ -824,7 +815,7 @@ select:focus-visible {
 }
 .setup-team .team-num {
   background: var(--team);
-  color: #fff;
+  color: var(--team-ink, #fff);
   width: 26px;
   height: 26px;
   font-size: 0.85rem;
@@ -915,7 +906,7 @@ select:focus-visible {
 }
 .col-head.active {
   background: var(--team);
-  color: #fff;
+  color: var(--team-ink, #fff);
 }
 .col-name {
   font-weight: 650;
@@ -1170,7 +1161,7 @@ select:focus-visible {
   min-height: 44px;
 }
 .key.mod[aria-pressed='true'] {
-  color: #fff;
+  color: var(--primary-text);
   border-color: transparent;
 }
 .mods .key:first-child[aria-pressed='true'] {
@@ -1186,14 +1177,6 @@ select:focus-visible {
 .keypad[data-mult='3'] .key.num:not(:disabled) {
   border-color: var(--triple);
   color: var(--triple);
-}
-@media (prefers-color-scheme: dark) {
-  .keypad[data-mult='2'] .key.num:not(:disabled) {
-    color: #fbbf24;
-  }
-  .keypad[data-mult='3'] .key.num:not(:disabled) {
-    color: #fb7185;
-  }
 }
 .key.act {
   font-size: 0.92rem;
@@ -1245,7 +1228,7 @@ dialog.win::backdrop {
   align-items: center;
   padding: 24px 16px 18px;
   background: var(--team);
-  color: #fff;
+  color: var(--team-ink, #fff);
   text-align: center;
 }
 .win-head h2 {
@@ -1293,7 +1276,7 @@ dialog.win .stats-wrap {
   position: absolute;
   top: 8px;
   right: 8px;
-  color: #fff;
+  color: var(--team-ink, #fff);
 }
 .finished-bar {
   display: flex;
@@ -1341,4 +1324,197 @@ dialog.win .stats-wrap {
     animation: none !important;
     transition: none !important;
   }
+}
+
+
+/* ------------------------------------------------------------ DA « Le Comptoir » */
+h1,
+h2,
+.h2,
+.wordmark,
+.tile-title,
+.col-score,
+.x01-score,
+.team-name,
+.turn-player,
+.stepper-value strong,
+.rank-score,
+.pick-result strong,
+.num-cell,
+.keypad-cricket .key.num,
+.win-head h2,
+.team-num,
+.rank {
+  font-family: var(--display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em;
+}
+.h2 {
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.topbar h1 {
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.wordmark {
+  font-size: clamp(3.2rem, 16vw, 4.4rem);
+  line-height: 0.95;
+  text-shadow: 3px 3px 0 var(--primary);
+}
+.tagline {
+  margin: 6px 0 0;
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+.home {
+  position: relative;
+  overflow: hidden;
+  min-height: 100dvh;
+}
+.home > * {
+  position: relative;
+}
+.home .decor {
+  position: absolute;
+  right: -150px;
+  top: -130px;
+  width: 320px;
+  height: 320px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+.tile {
+  min-height: 140px;
+  border-radius: var(--r-md);
+}
+.tile-title {
+  font-size: 2.2rem;
+}
+.tile-darts {
+  color: var(--primary-text);
+}
+.resume {
+  border: 2px solid var(--cream);
+  background: var(--card);
+}
+.card {
+  background: var(--card);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--cream);
+}
+input,
+select {
+  background: var(--bg);
+}
+.toggle input {
+  background: var(--border);
+}
+.toggle input::after {
+  background: var(--cream);
+}
+.toggle input:checked {
+  background: var(--primary);
+}
+.segmented button[aria-checked='true'],
+.pchip.on,
+.target-toggle[aria-pressed='true'],
+.mode[aria-checked='true'] {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: #123b2c;
+  box-shadow: none;
+}
+.mode[aria-checked='true'] strong,
+.mode[aria-checked='true'] span {
+  color: #123b2c;
+}
+.pchip {
+  background: transparent;
+}
+.person.on .check {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: #123b2c;
+}
+.preview,
+.link-row,
+.finish {
+  color: var(--accent-text);
+}
+.num-cell {
+  background: var(--raised);
+  font-size: 1.5rem;
+}
+.num-cell.scoring::after {
+  color: var(--accent-text);
+}
+.col-head {
+  background: var(--card);
+  border-radius: var(--r-md);
+}
+.col-score {
+  font-size: 2.2rem;
+}
+.x01-score {
+  font-size: clamp(2.8rem, 13vw, 4rem);
+}
+.turn-player {
+  font-size: 1.6rem;
+}
+.slot {
+  border-radius: var(--r-sm);
+  font-family: var(--display);
+  font-size: 1.1rem;
+  letter-spacing: 0.03em;
+}
+.key {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--cream);
+}
+.key:active:not(:disabled) {
+  background: var(--raised);
+}
+.keypad-cricket .key.num {
+  font-size: 1.9rem;
+}
+.mods .key:first-child[aria-pressed='true'] {
+  background: var(--double);
+  color: var(--double-ink);
+}
+.mods .key:last-child[aria-pressed='true'] {
+  background: var(--triple);
+  color: var(--primary-text);
+}
+.keypad[data-mult='2'] .key.num:not(:disabled) {
+  border-color: var(--double);
+  color: var(--double);
+}
+.keypad[data-mult='3'] .key.num:not(:disabled) {
+  border-color: #ff6b7a;
+  color: #ff6b7a;
+}
+.round-pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+dialog.win {
+  background: var(--card);
+}
+.win-head h2 {
+  font-size: 2.2rem;
+}
+.tag {
+  background: var(--raised);
+}
+.badge {
+  background: var(--primary);
 }

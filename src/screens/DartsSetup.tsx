@@ -1,3 +1,4 @@
+import { teamVars } from '../lib/teams';
 import { useState, useMemo } from 'preact/hooks';
 import { Header, go } from '../app';
 import { useStored, K, DEFAULTS, read, write } from '../lib/store';
@@ -181,7 +182,7 @@ export function DartsSetup() {
           {source === 'solo' && <p class="hint">Les joueurs cochés « présents » dans le tirage d’équipes. Tu peux ajouter un invité ci-dessous.</p>}
           <ol class="setup-teams">
             {teams.map((t, i) => (
-              <li class="setup-team" style={{ '--team': t.color }}>
+              <li class="setup-team" style={{ ...teamVars(t.color) }}>
                 <div class="setup-team-main">
                   <span class="team-num">{i + 1}</span>
                   <div class="setup-team-text">

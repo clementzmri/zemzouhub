@@ -1,3 +1,4 @@
+import { teamVars } from '../lib/teams';
 import { useState, useMemo } from 'preact/hooks';
 import { Header, go } from '../app';
 import { useStored, K, DEFAULTS, SavedDraw, write } from '../lib/store';
@@ -105,7 +106,7 @@ export function Draw() {
             }}
           >
             <label class="sr-only" for="new-player">Nom du joueur</label>
-            <input id="new-player" value={name} placeholder="Ajouter un pote…" autocomplete="off" enterkeyhint="done" onInput={(e) => setName(e.currentTarget.value)} />
+            <input id="new-player" value={name} placeholder="Ajouter un zay…" autocomplete="off" enterkeyhint="done" onInput={(e) => setName(e.currentTarget.value)} />
             <button class="btn btn-primary" aria-label="Ajouter" disabled={!name.trim()}>
               <IconPlus />
             </button>
@@ -333,7 +334,7 @@ function DrawResult({ draw, byId, onRedraw, onEdit }: { draw: SavedDraw; byId: M
         ))}
         <ol class="teams-result">
           {draw.teams.map((t, i) => (
-            <li class="team-card" style={{ '--team': t.color, '--i': i }}>
+            <li class="team-card" style={{ ...teamVars(t.color), '--i': i }}>
               <div class="team-head">
                 <span class="team-num">{i + 1}</span>
                 <span class="team-name">{t.name}</span>

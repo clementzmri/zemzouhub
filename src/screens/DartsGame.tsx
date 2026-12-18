@@ -1,3 +1,4 @@
+import { teamVars } from '../lib/teams';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Header, go } from '../app';
 import { useStored, K, DEFAULTS, write, read } from '../lib/store';
@@ -188,7 +189,7 @@ function TeamHead({ game, state, i }: { game: Game; state: GameState; i: number 
   const score = state.teams[i].score;
   const nextPlayer = active ? state.current!.player : nextPlayerOf(game, state, i);
   return (
-    <div class={'col-head' + (active ? ' active' : '')} style={{ '--team': t.color }}>
+    <div class={'col-head' + (active ? ' active' : '')} style={{ ...teamVars(t.color) }}>
       <span class="col-name">{t.name}</span>
       <span class="col-score">{score}</span>
       {t.players.length > 1 || t.players[0] !== t.name ? <span class="col-player">{active ? '▶ ' : ''}{nextPlayer}</span> : <span class="col-player">{active ? 'À toi' : '\u00a0'}</span>}
@@ -232,7 +233,7 @@ function CricketBoard({ game, config, state }: { game: Game; config: CricketConf
                   {dead && <span class="sr-only"> (fermé par tous)</span>}
                 </div>
               ) : (
-                <div role="cell" class={'mark-cell' + (curTeam === c ? ' active' : '')} style={{ '--team': game.teams[c].color }}>
+                <div role="cell" class={'mark-cell' + (curTeam === c ? ' active' : '')} style={{ ...teamVars(game.teams[c].color) }}>
                   <CricketMark n={state.teams[c].marks[t] ?? 0} />
                 </div>
               ),
@@ -256,7 +257,7 @@ function X01Board({ game, config, state }: { game: Game; config: X01Config; stat
         const ts = state.teams[i];
         const last = [...state.visits].reverse().find((v) => v.team === i);
         return (
-          <section class={'x01-col' + (active ? ' active' : '')} style={{ '--team': t.color }} aria-current={active ? 'true' : undefined}>
+          <section class={'x01-col' + (active ? ' active' : '')} style={{ ...teamVars(t.color) }} aria-current={active ? 'true' : undefined}>
             <span class="col-name">{t.name}</span>
             <span class="x01-score">{ts.score}</span>
             {!ts.opened && <span class="tag">Double pour ouvrir</span>}
@@ -296,7 +297,7 @@ function TurnBar({ game, state, flash }: { game: Game; state: GameState; flash: 
     if (c) finish = c.map(dartLabel).join(' · ');
   }
   return (
-    <div class="turnbar" style={{ '--team': team.color }}>
+    <div class="turnbar" style={{ ...teamVars(team.color) }}>
       <div class="turn-who">
         <span class="turn-player">{cur.player}</span>
         {team.players.length > 1 || team.players[0] !== team.name ? <span class="turn-team">{team.name}</span> : null}
@@ -448,7 +449,7 @@ function WinDialog({ game, state, onUndo }: { game: Game; state: GameState; onUn
   }
   return (
     <dialog ref={ref} class="win" onClose={() => setOpen(false)} aria-labelledby="win-title">
-      <div class="win-head" style={{ '--team': winner.color }}>
+      <div class="win-head" style={{ ...teamVars(winner.color) }}>
         <IconTrophy size={36} />
         <h2 id="win-title">{winner.name}</h2>
         <p>{winner.players.length > 1 ? winner.players.join(' & ') + ' gagnent' : 'gagne la partie'}</p>

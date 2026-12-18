@@ -14,10 +14,16 @@ export function Home() {
 
   return (
     <main class="home">
+      <svg class="decor" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#F4EAD5" stroke-width="6" />
+        <circle cx="50" cy="50" r="30" fill="none" stroke="#E63946" stroke-width="6" />
+        <circle cx="50" cy="50" r="12" fill="#F4EAD5" />
+      </svg>
       <header class="home-head">
         <div>
-          <p class="eyebrow">{settings.pseudo ? `Salut ${settings.pseudo}` : 'Entre potes'}</p>
-          <h1 class="wordmark">zemzou’hub</h1>
+          <p class="eyebrow">{settings.pseudo ? `Salut ${settings.pseudo}` : 'Salut les zays'}</p>
+          <h1 class="wordmark">ZEMZOU’HUB</h1>
+          <p class="tagline">L’appli pour faciliter la vie des zays.</p>
         </div>
         <button class="icon-btn" aria-label="Réglages" onClick={() => go('reglages')}>
           <IconSettings />
@@ -41,7 +47,7 @@ export function Home() {
           <IconShuffle size={30} />
           <span class="tile-title">Tirage d’équipes</span>
           <span class="tile-sub">
-            {players.length ? `${players.length} joueurs enregistrés` : 'Ajoute tes potes une fois, retrouve-les à chaque soirée'}
+            {players.length ? `${players.length} zays enregistrés` : 'Ajoute les zays une fois, retrouve-les à chaque soirée'}
             {lastDraw ? ` · dernier tirage : ${lastDraw.teams.length} équipes` : ''}
           </span>
         </button>
