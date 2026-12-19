@@ -136,9 +136,11 @@ export function Fingers() {
     setGrumble('');
     if (fingers.size !== 1 || phase !== 'idle' || !eggChooserReady()) return;
     const t = [
-      setTimeout(() => setGrumble('…t’es têtu toi'), 4000),
-      setTimeout(() => setGrumble('2 doigts j’ai dit !!'), 7000),
-      setTimeout(() => eggFinish(), 10000),
+      setTimeout(() => setGrumble('…t’es têtu toi'), 6000),
+      setTimeout(() => setGrumble('2 doigts j’ai dit !!'), 13000),
+      setTimeout(() => setGrumble('Lâche ça wsh'), 20000),
+      setTimeout(() => setGrumble('…'), 26000),
+      setTimeout(() => eggFinish(), 30000),
     ];
     return () => t.forEach(clearTimeout);
   }, [fingers.size, phase]);

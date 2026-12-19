@@ -63,7 +63,7 @@ export function EggLayer() {
           <h2>Salle secrète… presque</h2>
           <p>Ok t’es chaud. Dernière épreuve, après je te lâche.</p>
           <p>
-            Le Chooser fait maison, il déteste les gens tout seuls. Va le voir tout seul quand même : pose <strong>un seul doigt</strong> et lâche rien pendant 10 secondes. Même s’il râle.
+            Le Chooser fait maison, il déteste les gens tout seuls. Va le voir tout seul quand même : pose <strong>un seul doigt</strong> et lâche rien. Même s’il râle.
           </p>
           <button
             class="btn btn-primary"
@@ -103,10 +103,8 @@ export function EggFinal() {
       </div>
       <img class="egg-logo" src="./icons/icon-192.png" alt="" width={96} height={96} />
       <h1 class="egg-title">T’as trouvé le secret</h1>
-      <p class="egg-lead">
-        Si t’es arrivé là, GG <strong>{pseudo}</strong>. C’était le secret du Zemzou’Hub.
-      </p>
-      <p>T’as rien gagné, mais t’as toute ma reconnaissance éternelle (enfin, au moins jusqu’à la prochaine soirée).</p>
+      <p class="egg-lead">Si t’es ici bien joué bg, t’as été coriace. GG de la part de Zemzou, c’était le secret de mon app.</p>
+      <p>T’as rien gagné par contre boloss, mais t’as toute ma reconnaissance.</p>
       <div class="egg-cert">
         <span>Trouvé par</span>
         <strong>{pseudo}</strong>
