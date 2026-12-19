@@ -7,13 +7,14 @@ import { DartsGame } from './screens/DartsGame';
 import { SettingsScreen } from './screens/Settings';
 import { History } from './screens/History';
 import { Fingers } from './screens/Fingers';
+import { EggLayer, EggFinal } from './screens/Egg';
 import { Live, joinFromUrl } from './screens/Live';
 import { useLiveSync, useLiveStatus } from './lib/live';
 import { startRosterSync } from './lib/roster';
 import { write, K } from './lib/store';
 import { IconBack } from './icons';
 
-export type Route = '' | 'tirage' | 'flechettes' | 'partie' | 'reglages' | 'historique' | 'direct' | 'doigts';
+export type Route = '' | 'tirage' | 'flechettes' | 'partie' | 'reglages' | 'historique' | 'direct' | 'doigts' | 'tonton';
 
 export function go(route: Route) {
   location.hash = route ? '#' + route : '';
@@ -37,6 +38,15 @@ export function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
+  return (
+    <>
+      <Screen route={route} />
+      <EggLayer />
+    </>
+  );
+}
+
+function Screen({ route }: { route: Route }) {
   switch (route) {
     case 'tirage':
       return <Draw />;
@@ -52,6 +62,8 @@ export function App() {
       return <Live />;
     case 'doigts':
       return <Fingers />;
+    case 'tonton':
+      return <EggFinal />;
     default:
       return <Home />;
   }

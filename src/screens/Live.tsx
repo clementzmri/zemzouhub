@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { Header, go } from '../app';
 import { useStored, K, DEFAULTS, read } from '../lib/store';
 import { useLiveStatus, newRoomCode, normalizeCode, shareLink, LiveRoom } from '../lib/live';
+import { eggCode } from '../lib/egg';
 import type { Game } from '../lib/darts';
 import { IconShare, IconUsers, IconPlay } from '../icons';
 
@@ -85,6 +86,7 @@ export function Live() {
               class="add-row"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (eggCode(normalizeCode(code))) return setCode('');
                 if (normalizeCode(code).length === 4) setRoom({ code: normalizeCode(code) });
               }}
             >

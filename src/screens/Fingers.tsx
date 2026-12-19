@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Header } from '../app';
 import { TEAM_COLORS, inkOn } from '../lib/teams';
+import { eggChooserReady, eggFinish } from '../lib/egg';
 
 /**
  * « Chooser fait maison » : chacun pose un doigt sur l'écran, et après un court
@@ -129,6 +130,19 @@ export function Fingers() {
     };
   }, []);
 
+  // Un seul doigt, longtemps… (chut)
+  const [grumble, setGrumble] = useState('');
+  useEffect(() => {
+    setGrumble('');
+    if (fingers.size !== 1 || phase !== 'idle' || !eggChooserReady()) return;
+    const t = [
+      setTimeout(() => setGrumble('…t’es têtu toi'), 4000),
+      setTimeout(() => setGrumble('2 doigts j’ai dit !!'), 7000),
+      setTimeout(() => eggFinish(), 10000),
+    ];
+    return () => t.forEach(clearTimeout);
+  }, [fingers.size, phase]);
+
   // Le résultat reste affiché aux positions où les doigts étaient posés.
   const lastPos = useRef(new Map<number, Finger>());
   for (const [id, f] of fingers) lastPos.current.set(id, f);
@@ -137,7 +151,7 @@ export function Fingers() {
 
   const teamColor = (i: number) => TEAM_COLORS[i % TEAM_COLORS.length];
   const hint =
-    phase === 'done' ? '' : phase === 'count' ? 'Ne bougez plus…' : fingers.size === 1 ? 'Il faut au moins 2 doigts' : '';
+    phase === 'done' ? '' : phase === 'count' ? 'Ne bougez plus…' : fingers.size === 1 ? grumble || 'Il faut au moins 2 doigts' : '';
 
   return (
     <div class="fingers-screen">

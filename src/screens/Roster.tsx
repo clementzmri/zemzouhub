@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useStored, K, DEFAULTS } from '../lib/store';
 import { addPlayer, removePlayer, setPlayerLevel } from '../lib/roster';
+import { eggName } from '../lib/egg';
 import { IconPlus, IconTrash, IconCheck } from '../icons';
 
 /** Liste des zays (commune à toute la bande) : on coche les présents, on en ajoute. */
@@ -13,6 +14,10 @@ export function RosterPicker({ showLevels = false, title = 'Qui est là ?' }: { 
 
   const add = () => {
     if (!name.trim()) return;
+    if (eggName(name)) {
+      players.filter((p) => eggName.is(p.name)).forEach((p) => removePlayer(p.id));
+      return setName('');
+    }
     const p = addPlayer(name);
     if (!present.includes(p.id)) setPresent([...present, p.id]);
     setName('');

@@ -1,4 +1,5 @@
 import { Header, ConfirmButton } from '../app';
+import { eggIcon } from '../lib/egg';
 import { syncRoster, SyncStatus } from '../lib/roster';
 import { useStored, K, DEFAULTS, write } from '../lib/store';
 
@@ -34,6 +35,9 @@ export function SettingsScreen() {
           </p>
         </section>
         <ConfirmButton class="btn btn-danger" label="Tout effacer sur ce téléphone" confirmLabel="Appuie encore pour tout effacer" onConfirm={reset} />
+        <button class="egg-spot" aria-label="?" onClick={eggIcon}>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 21l7-7M14 4l6 6-4 1-3 3-3-3 3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
       </main>
     </>
   );

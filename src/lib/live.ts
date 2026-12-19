@@ -35,7 +35,8 @@ export type LiveStatus = 'off' | 'connecting' | 'online' | 'error';
 
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export function newRoomCode(): string {
-  return Array.from({ length: 4 }, () => LETTERS[Math.floor(defaultRng() * LETTERS.length)]).join('');
+  const c = Array.from({ length: 4 }, () => LETTERS[Math.floor(defaultRng() * LETTERS.length)]).join('');
+  return c === 'BULL' ? newRoomCode() : c;
 }
 export function normalizeCode(s: string): string {
   return s.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);

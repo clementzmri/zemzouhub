@@ -2109,3 +2109,124 @@ dialog.info .btn-primary {
   font-size: 1.05rem;
   color: var(--text);
 }
+
+/* ------------------------------------------------------------ chut */
+.egg-spot {
+  display: block;
+  margin: 72px auto 4px;
+  width: 28px;
+  height: 28px;
+  padding: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.12;
+  cursor: pointer;
+}
+dialog.egg p {
+  line-height: 1.45;
+}
+.egg-ps {
+  font-style: italic;
+  color: var(--muted);
+}
+.egg-term {
+  margin: 0 0 12px;
+  padding: 12px;
+  min-height: 7.5em;
+  border-radius: var(--r-md);
+  background: #06140f;
+  color: #7CFF9B;
+  font: 0.82rem/1.5 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+}
+.egg-caret {
+  animation: egg-blink 0.8s steps(1) infinite;
+}
+@keyframes egg-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.egg-quote {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent-text);
+  background: rgb(244 234 213 / 0.06);
+  font-style: italic;
+}
+.egg-final {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding-top: calc(28px + var(--safe-t));
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.egg-final > :not(.egg-confetti) {
+  position: relative;
+}
+.egg-logo {
+  border-radius: 22px;
+  box-shadow: 0 0 0 4px var(--cream), 0 10px 40px rgb(0 0 0 / 0.4);
+}
+.egg-title {
+  margin: 8px 0 0;
+  font-family: var(--display);
+  font-size: 2.4rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--cream);
+  text-shadow: 3px 3px 0 var(--primary);
+}
+.egg-lead {
+  font-size: 1.15rem;
+}
+.egg-cert {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 24px;
+  border: 2px dashed var(--accent-text);
+  border-radius: var(--r-md);
+  background: var(--card);
+  min-width: 70%;
+}
+.egg-cert strong {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--accent-text);
+}
+.egg-proof {
+  margin-top: 6px;
+  font: 600 0.9rem ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+.egg-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.egg-confetti i {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: egg-fall 3.2s linear infinite;
+}
+@keyframes egg-fall {
+  to {
+    transform: translateY(105dvh) rotate(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .egg-confetti,
+  .egg-caret {
+    display: none;
+  }
+}
