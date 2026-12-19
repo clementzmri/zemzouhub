@@ -2,7 +2,7 @@
 import { read, write } from './store';
 
 export interface EggState {
-  step: number; // 0 rien, 1 icône trouvée, 2 Tonton ajouté, 3 salle secrète, 4 fini
+  step: number; // 0 rien, 1 icône trouvée, 2 Bappon ajouté, 3 salle secrète, 4 fini
   doneAt?: number;
   proof?: string;
 }
@@ -31,7 +31,7 @@ export function eggName(name: string): boolean {
   reach(2);
   return true;
 }
-eggName.is = (name: string) => norm(name) === 'tontonzemzou';
+eggName.is = (name: string) => norm(name) === 'mauricebappon';
 
 export function eggCode(code: string): boolean {
   if (code !== 'BULL' || egg().step < 2) return false;

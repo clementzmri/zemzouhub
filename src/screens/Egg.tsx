@@ -39,10 +39,10 @@ export function EggLayer() {
       {step === 1 && (
         <>
           <h2>Euh… wesh ?</h2>
-          <p>Ah le bâtard, t’es pas censé être là toi. Ce coin-là c’est chez moi, y’a que moi qui y touche.</p>
-          <p>Remonte gentiment et fais comme si t’avais rien vu, sinon tu vas hacker tout le système et je vais devoir tout recoder un dimanche.</p>
+          <p>Ah bâtard, t’es pas censé être là toi wsh, y’a que moi qui touche à ça.</p>
+          <p>Dégage gentiment et fais comme si t’avais rien vu, sinon tu vas bz l’appli et je vais devoir tout recoder.</p>
           <p class="egg-ps">
-            PS : et quoi que tu fasses, ajoute surtout pas <strong>Tonton Zemzou</strong> dans les zays. Il est pas invité.
+            PS : et quoi que tu fasses, ajoute surtout pas <strong>Maurice Bappon</strong> dans les zays, il est pas invité.
           </p>
           <button class="btn btn-primary" onClick={close}>Ok j’ai rien vu</button>
         </>
@@ -50,10 +50,10 @@ export function EggLayer() {
       {step === 2 && (
         <>
           <Term />
-          <p>Bon. T’as ajouté le Tonton alors que je t’avais dit de pas le faire. Respect. Je l’ai viré de la liste direct, il a rien à faire là.</p>
-          <p>Mais avant de partir, il t’a laissé un mot :</p>
+          <p>T’as ajouté Bappon, chiotteux va. Je l’ai viré de la liste direct, il est même pas encore Ballon d’or cette noisette.</p>
+          <p>Mais avant de dégager, il t’a laissé un mot :</p>
           <blockquote class="egg-quote">
-            « Il y a une salle que personne n’ouvre jamais. Son code, c’est le petit rond au milieu de la cible. En anglais, quatre lettres. Tu sais où on tape les codes. »
+            « Y’a une salle que personne ouvre jamais wsh. Le code c’est le petit rond au milieu de la cible, en anglais, 4 lettres. Tu sais où on tape les codes, réfléchis un peu. »
           </blockquote>
           <button class="btn btn-primary" onClick={close}>Je vais voir</button>
         </>
